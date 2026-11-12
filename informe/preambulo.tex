@@ -1,0 +1,88 @@
+% Preámbulo común (copiado de la plantilla del curso, sin cambios de estilo)
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\IfFileExists{spanish.ldf}
+  {\usepackage[spanish,es-noshorthands,es-tabla]{babel}}
+  {\usepackage{babel}\babelprovide[import,main]{spanish}}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx,longtable,multirow}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{grisborde}{gray}{0.45}
+\definecolor{grisfondo}{gray}{0.95}
+\definecolor{grisfila}{gray}{0.91}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\itshape}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.6em}
+
+\newtcolorbox{recuadro}[1][]{enhanced,breakable,colback=grisfondo,colframe=grisborde,
+  boxrule=0.5pt,arc=1pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\normalfont\bfseries,coltitle=black,colbacktitle=grisfila,#1}
+\newtcolorbox{pregunta}{enhanced,breakable,colback=white,colframe=black,
+  boxrule=0.8pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small MT227 Control Moderno y Óptimo — 2026-2}
+\rhead{\small \TipoDoc{} — Encargo \Encargo}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sat}{\operatorname{sat}}
+\newcommand{\Encargo}{E5}
+\newcommand{\TituloEncargo}{Control óptimo digital: muestreo, retardo y regulador aprendido de datos}
+\graphicspath{{../figuras/}}
+\AtBeginDocument{\renewcommand{\tablename}{Tabla}\renewcommand{\listtablename}{Índice de tablas}}
+\newcommand{\ficha}[5]{%
+\begin{recuadro}[title=Ficha de evidencia — #1]
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.3cm} X@{}}
+Afirmación & #2 \\
+Evidencia & #3 \\
+Comprobación independiente & #4 \\
+Supuestos & #5 \\
+\end{tabularx}
+\end{recuadro}}
+\newcommand{\portada}{%
+\noindent
+\begin{minipage}[c]{0.17\linewidth}
+  \IfFileExists{logo_uni.png}{\includegraphics[width=\linewidth]{logo_uni.png}}{}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.79\linewidth}
+  \centering
+  {\large\bfseries UNIVERSIDAD NACIONAL DE INGENIERÍA}\\[2pt]
+  {\normalsize MT227C — Control Moderno y Óptimo — 2026-2}\\[8pt]
+  {\Large\bfseries \TipoDoc{} — Encargo \Encargo}\\[4pt]
+  {\large \TituloEncargo}
+\end{minipage}
+
+\vspace{1em}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Integrante & Código & Subsección de la que es responsable \\
+\midrule
+{Taipe Quispe, Wilmer Gianpier} & {20231006I} & {Modelo propio (sec.~2), pruebas conocidas (sec.~3) y E5.1 (sec.~4.1)} \\
+{Pacheco Rodriguez, Flor Arashely} & {20237002E} & {E5.2 retardo (sec.~4.2) y escenarios C1--C4 (sec.~5)} \\
+{Rojas Zelada, Elvis Janpieer} & {20232088I} & {E5.3 Hewer y Q-learning (sec.~4.3)} \\
+{Zárate Manchay, Rosa Illari} & {20234513I} & {E5.4 datos realistas y E5.5 seguridad (secs.~4.4--4.5)} \\
+\bottomrule
+\end{tabularx}
+\end{center}}

@@ -1,0 +1,109 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\IfFileExists{spanish.ldf}
+  {\usepackage[spanish,es-noshorthands,es-tabla]{babel}}
+  {\usepackage{babel}\babelprovide[import,main]{spanish}}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx,longtable,multirow}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Estilo: una sola familia tipográfica, grises sobrios ----------
+\definecolor{grisborde}{gray}{0.45}
+\definecolor{grisfondo}{gray}{0.95}
+\definecolor{grisfila}{gray}{0.91}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\itshape}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.6em}
+
+\newtcolorbox{recuadro}[1][]{enhanced,breakable,colback=grisfondo,colframe=grisborde,
+  boxrule=0.5pt,arc=1pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\normalfont\bfseries,coltitle=black,colbacktitle=grisfila,#1}
+\newtcolorbox{pregunta}{enhanced,breakable,colback=white,colframe=black,
+  boxrule=0.8pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small MT227 Control Moderno y Óptimo — 2026-2}
+\rhead{\small \TipoDoc{} — Encargo \Encargo}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sat}{\operatorname{sat}}
+\newcommand{\Encargo}{E\textit{x}}
+\newcommand{\TipoDoc}{Informe anexo de uso de IA}
+\newcommand{\TituloEncargo}{[Título del encargo]}
+
+\begin{document}
+\noindent
+\begin{minipage}[c]{0.17\linewidth}
+  \IfFileExists{logo_uni.png}{\includegraphics[width=\linewidth]{logo_uni.png}}{}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.79\linewidth}
+  \centering
+  {\large\bfseries UNIVERSIDAD NACIONAL DE INGENIERÍA}\\[2pt]
+  {\normalsize MT227C — Control Moderno y Óptimo — 2026-2}\\[8pt]
+  {\Large\bfseries \TipoDoc{} — Encargo \Encargo}\\[4pt]
+  {\large \TituloEncargo}
+\end{minipage}
+
+\vspace{1em}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Integrante & Código & Subsección de la que es responsable \\
+\midrule
+{[Apellidos, Nombres]} & {[código]} & {[ ]} \\
+{[Apellidos, Nombres]} & {[código]} & {[ ]} \\
+{[Apellidos, Nombres]} & {[código]} & {[ ]} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Resumen del trabajo}
+% Qué partes del encargo se desarrollaron con asistencia de IA, con qué herramientas y modelos
+% (nombre y versión), y con qué resultado.
+
+\section{Prompts}
+% Prompts de las tareas principales (deducción, programación, depuración, búsqueda bibliográfica,
+% redacción), íntegros o como exportación de las conversaciones (enlace o archivo en el repositorio).
+\subsection{[Tarea]}
+\begin{recuadro}[title=Prompt]
+[Texto íntegro del prompt.]
+\end{recuadro}
+
+\section{Forma de resolución}
+% Por inciso: secuencia seguida para resolverlo.
+
+\section{Registro de intentos y verificaciones}
+% Cada uso relevante de la IA, INCLUIDOS los intentos sin error. No se exige un número mínimo de errores.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l X X l X@{}}
+\toprule
+N.° & Inciso & Qué produjo la IA & Verificación aplicada & Resultado & Corrección (si hubo error) \\
+\midrule
+1 & {[E\textit{x}.1]} & & & {[correcto / error]} & \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}

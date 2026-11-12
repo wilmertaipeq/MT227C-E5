@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper]{article}
+\newcommand{\TipoDoc}{Informe anexo de uso de IA}
+\input{preambulo}
+\input{numeros}
+
+\begin{document}
+\portada
+
+\section{Resumen del trabajo}
+\textbf{Herramienta y modelo.} Claude (Anthropic), modelo \emph{Claude Opus 5.5}, en claude.ai, en una sesión con
+ejecución de código: GNU Octave 8.4.0 con el kit del curso v1.1.1, Python 3 con NumPy, SciPy, SymPy y Matplotlib,
+y \LaTeX. La sesión se realizó el 8 de noviembre de 2026.
+
+\textbf{Qué se hizo con asistencia de IA.} Prácticamente todo el encargo:
+\begin{itemize}
+\item lectura y análisis de la guía, el kit y las plantillas;
+\item redacción de las predicciones de H1, \emph{antes} de cualquier simulación;
+\item deducción simbólica del modelo y su verificación;
+\item código MATLAB/Octave de los incisos E5.1 a E5.5 y de los escenarios;
+\item verificación independiente en Python y figuras;
+\item búsqueda y comprobación de referencias;
+\item redacción de este informe, del informe técnico y del resumen en inglés.
+\end{itemize}
+
+\textbf{Qué hizo el grupo.}
+\begin{itemize}
+\item \emph{Taipe Quispe:} eligió el encargo E5 y registró las predicciones por correo institucional (11/11/2026, 18:37).
+Instaló el entorno (Python y librerías) y ejecutó \texttt{run\_all} en MATLAB R2021a. La primera corrida falló en C4;
+reportó el error a la IA y repitió con \texttt{run\_all(true)} hasta obtener el \texttt{results.json} validado. Corrió
+la verificación de referencias contra Crossref (12/12 DOI resuelven) y confirmó el reparto de subsecciones.
+\item \emph{Pacheco Rodríguez:} [completar: qué revisó de E5.2 y de los escenarios, qué verificó o corrigió].
+\item \emph{Rojas Zelada:} [completar: qué revisó de E5.3, qué verificó o corrigió].
+\item \emph{Zárate Manchay:} [completar: qué revisó de E5.4 y E5.5, qué verificó o corrigió].
+\item \emph{Todos:} [completar: lectura de las fuentes asignadas (respaldo revisado) y práctica de la defensa con el
+banco de preguntas].
+\end{itemize}
+
+\textbf{Resultado.} Todas las pruebas con respuesta conocida se superaron (\PCok) y el modelo coincide con el kit
+($\errKitA$). Cada resultado decisivo tiene un segundo camino independiente (tabla de la sección~4). La IA cometió
+errores que se detectaron con esas comprobaciones; todos están registrados abajo.
+
+\section{Prompts}
+Prompts íntegros de la conversación. El grupo debe adjuntar la exportación completa de la conversación en
+\texttt{ia/conversacion.md}, porque contiene además las respuestas.
+\subsection{Análisis de la guía}
+\begin{recuadro}[title={Prompt 1 (con la guía PDF, el kit en ZIP y las plantillas en RAR)}]
+Esto fue lo que envió el profesor, es nuestro laboratorio 3 y 4, quiero que me digas que se hace, y revise si hay
+restricciones anti IA o instrucciones trampa
+\end{recuadro}
+\subsection{Encargo completo}
+\begin{recuadro}[title=Prompt 2]
+necesito que me hagas todo el laboratorio, leyendo bien lo que te piden y sin saltarte nigun pas
+\end{recuadro}
+\begin{recuadro}[title={Prompt 3 (respuesta a la pregunta de la IA sobre qué encargo les tocó)}]
+que tema no contiene tanta teoria?
+\end{recuadro}
+\begin{recuadro}[title=Prompt 4]
+entonces haremos la 5
+\end{recuadro}
+
+\section{Forma de resolución}
+\begin{description}[style=nextline,leftmargin=1.2em]
+\item[Análisis previo] Lectura completa de la guía (13 páginas), de los 23 archivos del kit y de las plantillas. Se
+buscó texto oculto (color blanco, letra diminuta, caracteres invisibles) y no se encontró. Se recalcularon todas las
+pruebas con respuesta conocida de la guía y todas eran correctas. Se advirtió que la extracción de texto del PDF muestra
+``$R_0 = 1012$'' cuando el valor es $1/10^2$.
+\item[H1] La IA redactó las predicciones P1--P3 el 8 de noviembre de 2026, antes de correr cualquier simulación,
+y el grupo las registró por correo institucional (wilmer.taipe.q@uni.pe) el 11 de noviembre de 2026 a las 18:37.
+\textbf{Declaración:} el registro institucional es \emph{posterior} a las simulaciones que hizo la IA el 8 de noviembre;
+el texto registrado es el mismo que la IA escribió antes de simular, como muestra la conversación exportada. En el texto
+registrado se omitió la base de cada predicción, que es IA en las tres. Después se deducen el modelo (SymPy), su linealización analítica y la verificación contra el kit, y
+se corren las pruebas conocidas.
+\item[E5.1] Van Loan $\rightarrow$ DARE con término cruzado (doblamiento) $\rightarrow$ costo de los tres diseños con
+Lyapunov $\rightarrow$ barrido de $T_s$ $\rightarrow$ segundo camino (simulación fina, Hewer, SciPy) $\rightarrow$
+controlabilidad (teorema de Kalman--Ho--Narendra y PBH) $\rightarrow$ contraejemplo del oscilador.
+\item[E5.2] Modelo aumentado exacto $\rightarrow$ desplazamiento del costo para tener $R>0$ $\rightarrow$ periodo crítico
+por bisección $\rightarrow$ confirmación con \texttt{brentq} y con el simulador no lineal a $0.9$ y $1.1\,T_{s,c}$
+$\rightarrow$ escenarios con \texttt{retardo=1}.
+\item[E5.3] Hewer $\rightarrow$ Q-learning sobre el modelo lineal (barrido de $N$, falla con $N<p$, rango sin
+exploración) $\rightarrow$ caso con retardo ($p=21$) $\rightarrow$ aprendizaje en línea en el simulador del kit.
+\item[E5.4] Prueba preliminar con una semilla $\rightarrow$ se detecta el fallo de mínimos cuadrados ordinarios
+$\rightarrow$ diseño de 20 semillas $\times$ 4 amplitudes $\times$ 3 tamaños, con estado real y estimado para separar
+efectos $\rightarrow$ variables instrumentales $\rightarrow$ análisis de errores en las variables.
+\item[E5.5] Fórmula cerrada del costo de exploración $\rightarrow$ líneas base con las mismas semillas $\rightarrow$
+violaciones $\rightarrow$ aprendizaje en línea con despliegue $\rightarrow$ comparación con identificación + DARE con
+los mismos datos.
+\item[Entregables] \texttt{run\_all} desde cero, \texttt{validar\_results}, figuras en Python, macros \LaTeX\ generadas
+desde \texttt{results.json} (ningún número escrito a mano), compilación de los PDF.
+\end{description}
+
+\section{Registro de intentos y verificaciones}
+\begin{center}\scriptsize
+\begin{longtable}{@{}p{0.4cm} p{1.1cm} p{3.6cm} p{3.6cm} p{1.2cm} p{3.6cm}@{}}
+\toprule
+N.° & Inciso & Qué produjo la IA & Verificación aplicada & Resultado & Corrección (si hubo error) \\
+\midrule\endhead
+1 & Análisis & Revisión de trampas: texto oculto, colores, tamaños, enlaces y comentarios del kit &
+Extracción por carácter con pdfplumber; búsqueda de caracteres invisibles & correcto & -- \\
+2 & Análisis & Recálculo de las respuestas conocidas de E1--E5 de la guía & SciPy & correcto & -- \\
+3 & Modelo & Deducción simbólica por Euler--Lagrange & Comparación con \texttt{lineal\_qube} del kit &
+\textbf{error} & El par motor se sumaba dos veces y $B$ salía el doble. Se separó la fuerza generalizada; error final $\errSimbA$. \\
+4 & Modelo & Elección del sentido $\sigma$ del eje de $\alpha$ & Regla de signos $B_3,B_4>0$ & correcto & $\sigma=-1$ \\
+5 & Modelo & \texttt{modelo\_propio.m}, \texttt{lineal\_propio.m} & Jacobiano numérico, kit y SymPy ($<10^{-12}$) & correcto & -- \\
+6 & Pruebas & \texttt{pruebas\_conocidas.m} & Valores de la guía y raíz exacta & correcto & \PCok\ en el primer intento \\
+7 & E5.1 & Van Loan, DARE por doblamiento y costos & Simulación fina ($\verifSimMax$), Hewer, SciPy & correcto & -- \\
+8 & E5.1 & Figuras con Octave (gnuplot) & Inspección visual & \textbf{error} & Títulos recortados y leyenda sin color; se pasó a Matplotlib desde JSON \\
+9 & E5.1 & Rejilla del contraejemplo & Inspección de la figura: el margen PBH no llegaba a 0 & \textbf{error} &
+La rejilla no contenía $T_s=\pi/\omega$; se agregaron los puntos exactos \\
+10 & E5.2 & Periodo crítico $\TsCrit$~ms & \texttt{brentq} y simulador no lineal & correcto & -- \\
+11 & E5.2 & Predicción P2 (15--35~ms) & Contraste con el resultado & predicción fallida & Se reporta como NO \\
+12 & E5.3 & Q-learning con retardo en el simulador & Ejecución & \textbf{error} & Se pasó la matriz $6\times6$ en lugar de $W_d$ ($5\times5$) \\
+13 & E5.3 & Iteración de Hewer con tolerancia $10^{-15}$ & Historia de errores & advertencia & El piso numérico es de $\sim\!10^{-14}$: no afecta al resultado \\
+14 & E5.3 & Q-learning: $\muestrasConv$ muestras & Implementación NumPy independiente & correcto & -- \\
+15 & E5.4 & Mínimos cuadrados ordinarios con datos realistas & Repetido con el estado real (Q-LS*) & hallazgo & No es un error de código: es el sesgo por errores en las variables; se agregaron variables instrumentales \\
+16 & E5.5 & Aprendizaje en línea inestable en la mayoría de las corridas & Mismo problema en lote con $N=500$ & hallazgo & Se reporta como riesgo de seguridad \\
+17 & E5.5 & Fórmula del costo de exploración & Simulación con 20 semillas y SciPy & correcto & Diferencia de $\costoExpDif\,\%$ \\
+18 & Videos & \texttt{animar\_qube} en Octave & Ejecución & \textbf{error} & Octave no tiene \texttt{VideoWriter} ni \texttt{imwrite}; se escribió un sustituto (PPM + ffmpeg), solo para Octave \\
+19 & Informe & Borrador: ``C2 satura casi un 10\,\%'' & Contraste con \texttt{results.json} & \textbf{error} & Era $\fsCdos$; ahora todos los números son macros \\
+20 & Ejecución & Primera corrida de \texttt{run\_all} en MATLAB con las cachés generadas en Octave & Consola de MATLAB & \textbf{error} &
+MATLAB y Octave dan secuencias aleatorias distintas con la misma semilla: la caché de C4 no coincidía y el costo de exploración mezclaba ambas plataformas. Se regeneraron las cachés en MATLAB con \texttt{run\_all(true)} y se relajó la comparación de la caché a una tolerancia relativa de $10^{-9}$ \\
+21 & Ejecución & Detección de Python y codificación en Windows & Consola de MATLAB & \textbf{error} & \texttt{python3} no existe en Windows: ahora se prueba \texttt{python3}, \texttt{python} y \texttt{py}. UTF-8 explícito y fórmulas de SymPy en ASCII \\
+22 & Refs. & DOI de las 13 referencias & Búsqueda web de los metadatos; script de Crossref & parcial & En el entorno de la IA la red bloqueó Crossref; el grupo debe correr el script \\
+\bottomrule
+\end{longtable}
+\end{center}
+\end{document}

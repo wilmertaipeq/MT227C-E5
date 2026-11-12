@@ -1,0 +1,138 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\IfFileExists{spanish.ldf}
+  {\usepackage[spanish,es-noshorthands,es-tabla]{babel}}
+  {\usepackage{babel}\babelprovide[import,main]{spanish}}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx,longtable,multirow}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Estilo: una sola familia tipográfica, grises sobrios ----------
+\definecolor{grisborde}{gray}{0.45}
+\definecolor{grisfondo}{gray}{0.95}
+\definecolor{grisfila}{gray}{0.91}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\itshape}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.6em}
+
+\newtcolorbox{recuadro}[1][]{enhanced,breakable,colback=grisfondo,colframe=grisborde,
+  boxrule=0.5pt,arc=1pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\normalfont\bfseries,coltitle=black,colbacktitle=grisfila,#1}
+\newtcolorbox{pregunta}{enhanced,breakable,colback=white,colframe=black,
+  boxrule=0.8pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small MT227 Control Moderno y Óptimo — 2026-2}
+\rhead{\small \TipoDoc{} — Encargo \Encargo}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sat}{\operatorname{sat}}
+\newcommand{\Encargo}{E\textit{x}}
+\newcommand{\TipoDoc}{Informe técnico}
+\newcommand{\TituloEncargo}{[Título del encargo]}
+
+\begin{document}
+\noindent
+\begin{minipage}[c]{0.17\linewidth}
+  \IfFileExists{logo_uni.png}{\includegraphics[width=\linewidth]{logo_uni.png}}{}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.79\linewidth}
+  \centering
+  {\large\bfseries UNIVERSIDAD NACIONAL DE INGENIERÍA}\\[2pt]
+  {\normalsize MT227C — Control Moderno y Óptimo — 2026-2}\\[8pt]
+  {\Large\bfseries \TipoDoc{} — Encargo \Encargo}\\[4pt]
+  {\large \TituloEncargo}
+\end{minipage}
+
+\vspace{1em}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Integrante & Código & Subsección de la que es responsable \\
+\midrule
+{[Apellidos, Nombres]} & {[código]} & {[ ]} \\
+{[Apellidos, Nombres]} & {[código]} & {[ ]} \\
+{[Apellidos, Nombres]} & {[código]} & {[ ]} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Resumen}
+[Pregunta de investigación del encargo y respuesta en tres frases, con números.]
+
+\tableofcontents
+
+\section{Introducción y estado del arte}
+% Mínimo 10 referencias verificadas. Qué se sabe, qué no y qué aporta este trabajo.
+
+\section{Modelo y simulador}
+% Deducción por Euler--Lagrange (5 estados), reducción a 4 estados, linealización y
+% verificación contra el jacobiano numérico. Especificación del simulador (sección 2.4 de la guía).
+
+\section{Pruebas con respuesta conocida}
+% Cada prueba: enunciado, valor esperado, valor obtenido, error.
+
+\section{Resultados}
+% Una subsección por inciso: planteamiento, desarrollo, verificación e interpretación.
+% Extensión total del informe: 12 a 18 páginas sin anexos.
+\subsection{[Inciso]}
+\paragraph{Planteamiento.}
+\paragraph{Desarrollo.}
+\paragraph{Verificación.}
+\paragraph{Interpretación.}
+
+\section{Escenarios C1--C5}
+% Tabla con las métricas del Anexo B de la guía, generada desde results.json.
+
+\section{Conclusiones}
+% Respuesta a la pregunta de investigación y límites de validez.
+
+\appendix
+\section{Fichas de evidencia}
+% Una ficha por inciso (no cuenta para el límite de páginas).
+\begin{recuadro}[title=Ficha de evidencia — {[Inciso]}]
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\textbf{Afirmación} & {[El resultado en una frase, con número y unidades.]} \\
+\textbf{Evidencia} & {[Figura, tabla o ecuación; ruta en el repositorio.]} \\
+\textbf{Comprobación independiente} & {[Segundo camino, prueba conocida o biblioteca; diferencia obtenida.]} \\
+\textbf{Supuestos} & {[Qué supuesto, si se viola, cambiaría la afirmación y en qué sentido.]} \\
+\end{tabularx}
+\end{recuadro}
+
+\section{Predicciones}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l X X l@{}}
+\toprule
+\texttt{id} & Registro (H1) & Enunciado (tipo, base) & Resultado & Acierto \\
+\midrule
+1 & & & & \\ 2 & & & & \\ 3 & & & & \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Verificación de referencias}
+% Salida del script contra Crossref: resuelve / metadatos coinciden / respaldo revisado.
+
+\end{document}

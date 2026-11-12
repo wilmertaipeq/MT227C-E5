@@ -1,0 +1,45 @@
+\documentclass[11pt,a4paper]{article}
+\newcommand{\TipoDoc}{Summary of results}
+\input{preambulo}
+\input{numeros}
+\begin{document}
+\portada
+\vspace{-0.5em}
+\textbf{Research question.} How much of the continuous-time LQR optimum is lost when the regulator of a voltage-driven
+Furuta pendulum (QUBE-Servo 2) is implemented digitally (sampling and a one-sample delay), and can a learner that does
+not know $(A,B)$ recover the discrete Riccati solution from safe-experiment data? How many samples, and at what cost?
+
+\textbf{Main claims} (evidence cards in Appendix A of the technical report):
+\begin{enumerate}
+\item \emph{Sampling is cheap, delay is not} (cards E5.1, E5.2). With $T_s=2$~ms, the DARE built on the exact
+(Van Loan) sampled cost loses $\incAdos\,\%$ of the continuous optimum, and the emulated continuous gain loses $\incCdos\,\%$.
+The loss scales as $T_s^2$, and no sampling period destroys controllability because all eigenvalues of $A$ are real.
+A single sample of delay costs $+\incAugDos\,\%$ even after an exact augmented redesign, and the uncompensated
+gain becomes unstable for $T_s>\TsCrit$~ms.
+\item \emph{Noise-free Q-learning recovers the DARE exactly} (card E5.3). Quadratic Q-learning with $p=15$
+parameters reaches a relative gain error below $10^{-6}$ after $\muestrasConv$ samples (3 policy iterations, the
+same as Hewer's model-based iteration). Exploration is necessary: without it the regressor rank drops to $\rangoSinExp$.
+\item \emph{With realistic data, errors-in-variables dominate} (cards E5.4, E5.5). With quantized encoders and
+estimated velocities, ordinary least squares fails ($\errQLS\,\%$ error). Instrumental variables leave a $\sesQIV\,\%$
+bias that does not shrink with more data, while identification plus DARE on the same data is biased by
+$\sesID\,\%$. Exploration costs $N\sigma_e^2(B_d^\top P_{K_0}B_d+R_d)$ (verified within $\costoExpDif\,\%$), and
+deploying intermediate learned policies online violated the arm-travel limit in $\linBviol$ of 10 runs.
+\end{enumerate}
+
+\begin{center}\small
+\begin{tabular}{llr}
+\toprule
+\texttt{results.json} key & Meaning & Value\\\midrule
+\texttt{Ts\_critico\_retardo} & critical $T_s$, one-sample delay [ms] & \TsCrit\\
+\texttt{K\_dare} & DARE gain, exact sampled cost, 2 ms & $\Kdare$\\
+\texttt{K\_qlearning} & gain learned in the kit simulator (noise-free) & $\Kql$\\
+\texttt{muestras\_convergencia} & samples to relative error $<10^{-6}$ & \muestrasConv\\
+\texttt{costo\_exploracion} & extra cost, $\sigma_e=2$~V for 5~s & \costoExp\\
+C1 / C2 / C3 / C3b: $J$ & scenario cost with $K_{\mathrm{DARE}}$ & \JCuno\ / \JCdos\ / \JCtres\ / \JCtresb\\
+C4 & Monte Carlo success rate (200 plants) & \CcuatroExito/\CcuatroN\\
+\bottomrule
+\end{tabular}
+\end{center}
+Figures (source format in \texttt{figuras/}): \texttt{e5\_1\_costo\_vs\_Ts}, \texttt{e5\_2\_retardo},
+\texttt{e5\_3\_convergencia}, \texttt{e5\_4\_sesgo}, \texttt{e5\_5\_exploracion}.
+\end{document}

@@ -1,0 +1,539 @@
+\documentclass[11pt,a4paper]{article}
+\newcommand{\TipoDoc}{Informe técnico}
+\input{preambulo}
+\usepackage{verbatim}
+\input{numeros}
+
+\begin{document}
+\portada
+
+\section*{Resumen}
+\begin{pregunta}
+\textbf{Pregunta de investigación.} ¿Cuánto del óptimo continuo se pierde en la implementación digital del
+regulador (muestreo y retardo), y puede un algoritmo que no conoce $(A,B)$ recuperar la solución de la ecuación de
+Riccati discreta con los datos de un experimento seguro? ¿Con cuántos datos y a qué costo durante el aprendizaje?
+\end{pregunta}
+Con $T_s=2$~ms el muestreo cuesta muy poco: la DARE con el costo muestreado exacto pierde
+$\incAdos\,\%$ frente al óptimo continuo (desde la condición inicial de C1), y la ganancia continua
+emulada, $\incCdos\,\%$. En cambio, una sola muestra de retardo encarece el lazo en
+$\incUncDos\,\%$ sin compensar y en $\incAugDos\,\%$ aun rediseñando con el modelo aumentado; la ganancia sin compensar
+se vuelve inestable a partir de $T_s=\TsCrit$~ms. Sin ruido, el Q-learning cuadrático ($p=15$) recupera la ganancia de la
+DARE con error relativo menor que $10^{-6}$ usando $\muestrasConv$ muestras. Con mediciones cuantizadas y
+velocidades estimadas, los mínimos cuadrados ordinarios fallan (error del $\errQLS\,\%$). Las variables
+instrumentales dejan un sesgo del $\sesQIV\,\%$, y la identificación más la DARE con los mismos datos, del $\sesID\,\%$.
+La exploración cuesta $\Delta J=N\sigma_e^2(B_d^\top P_{K_0}B_d+R_d)$. Con una política fija no hubo violaciones,
+pero desplegar en línea cada política aprendida (Q-IV, $N=500$) violó $|\theta|\le\pi/2$ en $\linBviol$ de 10 corridas.
+
+\tableofcontents
+
+% =====================================================================
+\section{Introducción y estado del arte}
+El regulador cuadrático lineal (LQR) se diseña en tiempo continuo, pero se implementa en un computador que muestrea,
+retiene la acción con un retenedor de orden cero (ZOH) y, en general, la aplica con algún retardo de cómputo.
+Discretizar el costo exactamente, y no solo el modelo, se reduce a una exponencial matricial por bloques
+\cite{vanloan1978}. Con ella el problema muestreado es un LQR discreto con término cruzado, que se resuelve con la
+ecuación algebraica de Riccati discreta (DARE) \cite{astrom1997}. La controlabilidad del sistema muestreado
+puede perderse para ciertos periodos (\emph{muestreo patológico}) \cite{kalman1963}. La DARE se resuelve con
+métodos de subespacios o de doblamiento \cite{linxu2006}, o con la iteración de Hewer \cite{hewer1971}, análoga
+discreta de la de Kleinman \cite{kleinman1968}. Esta última es una iteración de política basada en el modelo.
+
+Cuando $(A,B)$ no se conoce, la iteración de política puede hacerse con datos. Bradtke, Ydstie y Barto
+\cite{bradtke1994} parametrizan la función $Q$ del LQR como una forma cuadrática y la evalúan por mínimos cuadrados.
+Demuestran convergencia a la ganancia óptima si el par es controlable, la ganancia inicial es estabilizante y la
+señal tiene excitación persistente. Ese resultado es sin ruido. Con ruido, la regresión de Bellman tiene errores en
+las variables, y la versión con variables instrumentales (LSTD) es consistente bajo ruido de proceso \cite{bradtke1996}.
+Estas ideas forman la programación dinámica adaptativa \cite{lewis2009,kiumarsi2018}, con extensiones a tiempo
+continuo \cite{vrabie2009}. La alternativa \emph{con modelo} identifica $(A,B)$ y aplica equivalencia cierta, y se
+ha mostrado más eficiente en datos en el LQR \cite{recht2019,dean2020}.
+
+\textbf{Qué falta y qué aporta este trabajo.} Esas comparaciones suelen hacerse sobre modelos lineales con ruido gaussiano
+y estado medido. Aquí se estudian sobre la planta no lineal del péndulo de Furuta \cite{cazzolato2011,quanser2016},
+con encoders cuantizados, velocidades estimadas por un filtro de Kalman, saturación y retardo, todo en el
+simulador común del curso. Se cuantifican: (i) la pérdida exacta por muestreo y retardo; (ii) las muestras que
+necesita el Q-learning y la identificación; (iii) el sesgo por errores en las variables; (iv) el costo y el riesgo
+de la exploración.
+
+% =====================================================================
+\section{Modelo y simulador}
+\subsection{Deducción por Euler--Lagrange}
+Sea $\theta$ el ángulo del brazo (longitud $r$, masa $m_r$) y $\alpha$ el del péndulo (varilla uniforme de masa $m_p$
+y longitud $L_p$, $l_p=L_p/2$), con $\alpha=0$ arriba. El punto del péndulo a distancia $s$ del pivote es
+$\mathbf p(s)=r\,\mathbf e_r(\theta)+s\left(\sigma\sin\alpha\,\mathbf e_t(\theta)+\cos\alpha\,\mathbf e_z\right)$,
+donde $\mathbf e_r=(\cos\theta,\sin\theta,0)$, $\mathbf e_t=(-\sin\theta,\cos\theta,0)$ y $\sigma=\pm1$ es el sentido del eje de $\alpha$.
+Las energías son
+\[
+T=\tfrac12 J_r\dot\theta^2+\int_0^{L_p}\tfrac12\frac{m_p}{L_p}\|\dot{\mathbf p}(s)\|^2ds,\qquad
+V=m_p g\,l_p\cos\alpha,\qquad \mathcal F=\tfrac12 D_r\dot\theta^2+\tfrac12 D_p\dot\alpha^2 ,
+\]
+con $J_r=J_m+J_h+m_r r^2/3$ (convención de la guía). La regla de signos ($V_m>0\Rightarrow\ddot\theta,\ddot\alpha>0$)
+se cumple solo con $\sigma=-1$ (con $\sigma=+1$ resulta $B_4<0$). Las ecuaciones
+$\frac{d}{dt}\partial_{\dot q}L-\partial_qL+\partial_{\dot q}\mathcal F=[k_t i_a,\ 0]^\top$ dan
+\begin{equation}
+\underbrace{\begin{bmatrix} J_r+m_pr^2+J_p\sin^2\alpha & -m_prl_p\cos\alpha\\ -m_prl_p\cos\alpha & J_p\end{bmatrix}}_{M(\alpha)}
+\begin{bmatrix}\ddot\theta\\ \ddot\alpha\end{bmatrix}
++\begin{bmatrix} D_r\dot\theta+J_p\sin2\alpha\,\dot\theta\dot\alpha+m_prl_p\sin\alpha\,\dot\alpha^2\\
+D_p\dot\alpha-\tfrac12J_p\sin2\alpha\,\dot\theta^2-m_pgl_p\sin\alpha\end{bmatrix}
+=\begin{bmatrix}k_t i_a\\0\end{bmatrix},
+\label{eq:el}
+\end{equation}
+con $J_p=m_pL_p^2/3$ y la armadura $L_m\,\dot i_a=V_m-R_m i_a-k_m\dot\theta$ (5 estados, $x_e=[x^\top\ i_a]^\top$).
+La deducción simbólica completa está en \texttt{python/deduccion\_modelo.py} (SymPy) y su transcripción a MATLAB, en
+\texttt{src/modelo\_propio.m}, que no llama al kit.
+
+\textbf{Reducción a 4 estados.} El modelo de 5 estados tiene un polo eléctrico en $\poloElec$~rad/s
+($\tau_e=L_m/R_m\approx\tauElec$~ms). Los polos mecánicos son $\{\eigA\}$~rad/s, y al eliminar la armadura cambian solo
+$\difPolosMec$ (relativo). Como $\tau_e\ll T_s=2$~ms y $\tau_e\ll 1/17.6$~s, por perturbación singular se impone
+$L_m\to0$, es decir, $i_a=(V_m-k_m\dot\theta)/R_m$. La fricción viscosa del brazo queda entonces aumentada a
+$D_r+k_tk_m/R_m$.
+
+\textbf{Linealización y verificación.} En $\alpha=0$, $\dot x=Ax+Bu$, con
+$A_{3,\cdot}=\Afila$, $A_{4,\cdot}=\Afilacuatro$ y $B=\Bvec^\top$.
+La Tabla~\ref{tab:modelo} resume la verificación exigida por OE1 (tolerancia $10^{-6}$).
+
+\begin{table}[h]\centering\small
+\caption{Verificación del modelo propio (\texttt{modelo\_verificacion.m}, error relativo en norma de Frobenius).}\label{tab:modelo}
+\begin{tabular}{lc}
+\toprule
+Comparación & Error relativo\\\midrule
+Linealización analítica propia frente a \texttt{lineal\_qube} del kit ($A$) & $\errKitA$\\
+Linealización propia frente al jacobiano numérico del modelo propio ($A$; $B$) & $\errJacA$;\ $\errJacB$\\
+Linealización propia frente al jacobiano numérico de \texttt{modelo\_qube} del kit ($A$) & $\errJacKitA$\\
+Linealización propia frente a la deducción simbólica independiente (SymPy) ($A$) & $\errSimbA$\\
+Dinámica no lineal propia frente a \texttt{modelo\_qube} (2000 estados aleatorios, máx.) & $\errNoLineal$\\
+Modelo de 5 estados propio frente al kit ($A_5$) & $\errKitAcinco$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Simulador y lazo digital}
+Todos los resultados de escenarios se obtienen con \texttt{simular\_qube} del kit v1.1.1. Este simulador integra la
+planta no lineal de 4 estados con RK4 (paso de $0.5$~ms), mide $y=q\,\mathrm{round}(z/q)$ con $q=2\pi/2048$, actualiza el
+filtro de Kalman base $(L_0)$, calcula $u_c$, satura a $\pm10$~V y aplica $u$ con ZOH. Con la opción \texttt{retardo=1}
+aplica la acción calculada en el periodo anterior. Los controladores del grupo usan la interfaz
+\texttt{ctrl.ley(xhat,t,mem)}: \texttt{controlador\_lineal}, \texttt{ctrl\_retardo} (estado aumentado con la entrada en
+curso) y \texttt{ctrl\_qlearning} (aprende en línea). El costo continuo del curso es
+$J=\int(x^\top Q_0x+R_0u^2)dt$, con $Q_0=\mathrm{diag}((\pi/4)^{-2},(\pi/36)^{-2},0,0)$ y $R_0=10^{-2}$.
+
+\subsection{Trazabilidad de los números introducidos por el grupo}
+Según la regla de trazabilidad de la guía, la Tabla~\ref{tab:traz} declara el origen de cada número que no figura en la
+tabla de parámetros del curso. Los demás números del informe son resultados y se leen de \texttt{results.json}
+(\texttt{informe/numeros.tex} se genera automáticamente).
+\begin{table}[h]\centering\small
+\caption{Origen de los números nuevos (D: derivado; S: supuesto con justificación; G: guía).}\label{tab:traz}
+\begin{tabularx}{\linewidth}{@{}l l c X@{}}
+\toprule
+Magnitud & Valor & Origen & Justificación o fórmula\\\midrule
+$W_d=(Q_d,N_d,R_d)$ & según $T_s$ & D & Van Loan sobre $(A,B,Q_0,R_0)$ (sec.~4.1)\\
+Covarianza inicial $X_0$ & $x_0x_0^\top$, $x_0=[0,0.05,0,0]^\top$ & S & condición inicial de C1, para contrastar con el escenario\\
+Barrido de $T_s$ & 58 valores log.\ en $[0.5,40]$~ms y 2~ms & G & rango de E5.1\\
+Oscilador del contraejemplo & $\omega=10$~rad/s & S & cualquier $\omega>0$ sirve; $\pi/\omega$ cae en el rango graficado\\
+Paso del jacobiano numérico & $10^{-6}$ (4 est.), $10^{-7}$ (5 est.) & S & diferencias centradas, error $O(h^2)$ por debajo de $10^{-10}$\\
+Amplitud de exploración $\sigma_e$ & 0.1--4~V & S & del 1 al 40\,\% de $V_{\max}$; con 4~V aparece la saturación\\
+Muestras por iteración $N$ & 10--120; 500; 2500 & S & alrededor de $p=15$ (sin ruido) y del orden de $10^3$ (con ruido)\\
+Duración del experimento seguro & 5~s (2499 pares) & S & igual a la duración de C1--C4\\
+Iteraciones de política & 12, 10, 8, 5, 3 & S & más que las 3 que necesita Hewer; ver cada inciso\\
+Tolerancia de convergencia & $10^{-6}$ relativa & G & prueba escalar de Q-learning\\
+$\alpha_0$ en la verificación de $T_{s,c}$ & 0.01~rad & S & régimen lineal, para aislar la inestabilidad lineal\\
+Subpasos de la simulación fina & 200 por periodo & S & error de integración $<10^{-11}$ (exacta con \texttt{expm})\\
+Semillas & ver \texttt{results.json}/\texttt{semillas} & S & reproducibilidad; C4 según la guía\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Pruebas con respuesta conocida}
+\begin{table}[h]\centering\small
+\caption{Pruebas de la guía para E5 (\texttt{pruebas\_conocidas.m}); resultado: \PCok\ superadas.}\label{tab:pc}
+\begin{tabular}{lccc}
+\toprule
+Prueba ($x_{k+1}=1.5x_k+u_k$, $Q=R=1$) & Esperado & Obtenido & Error rel.\\\midrule
+$P$ de la DARE (doblamiento) & 2.63020 & \PCobta & $\PCerra$\\
+$K$ de la DARE (doblamiento) & 1.08680 & \PCobtb & $\PCerrb$\\
+$P$ por iteración de Hewer ($K_0=1$) & 2.63020 & \PCobtc & $\PCerrc$\\
+Radio espectral con la misma $K$ y una muestra de retardo & 1.04250 & \PCobte & $\PCerre$\\
+Costo del diseño aumentado con $u_{-1}=0$ & 6.91795 & \PCobtf & $\PCerrf$\\
+Ídem por simulación directa de 200 pasos & DARE & \PCobtg & $\PCerrg$\\
+Q-learning escalar sin ruido: $K$ & $K_{\mathrm{DARE}}$ & \PCobth & $\PCerrh$\\
+Van Loan frente a cuadratura de Simpson (sistema de prueba) & cuadratura & \PCobti & $\PCerri$\\
+\bottomrule
+\end{tabular}
+\end{table}
+Los valores de la guía están redondeados a cinco decimales, de ahí errores del orden de $10^{-7}$. La raíz exacta de la
+DARE escalar, $P=\tfrac12\big(a^2-1+q+\sqrt{(a^2-1+q)^2+4q}\big)$, coincide con el doblamiento a precisión de máquina.
+El radio $1.0425=\sqrt{K}$ se sigue del polinomio característico $z^2-1.5z+K$ del lazo con retardo.
+
+% =====================================================================
+\section{Resultados}
+\subsection{E5.1 Costo muestreado exacto y barrido de $T_s$}
+\paragraph{Planteamiento.} Con $u$ constante en $[kT_s,(k+1)T_s)$, el costo de un intervalo es exactamente
+$[x_k^\top\ u_k]\,W_d\,[x_k^\top\ u_k]^\top$, con
+\[
+W_d=\begin{bmatrix}Q_d&N_d\\N_d^\top&R_d\end{bmatrix}=\int_0^{T_s}e^{F^\top s}\,\mathrm{blkdiag}(Q_0,R_0)\,e^{Fs}ds,\qquad
+F=\begin{bmatrix}A&B\\0&0\end{bmatrix},
+\]
+que se obtiene de una sola exponencial: si $\exp\!\big(\big[\begin{smallmatrix}-F^\top&W\\0&F\end{smallmatrix}\big]T_s\big)
+=\big[\begin{smallmatrix}\ast&E_{12}\\0&E_{22}\end{smallmatrix}\big]$, entonces $W_d=E_{22}^\top E_{12}$ y
+$[A_d\ B_d]$ es la primera fila de bloques de $E_{22}$ \cite{vanloan1978}. Se comparan (a) la DARE con $(Q_d,N_d,R_d)$; (b) la DARE
+con $(Q_0T_s,0,R_0T_s)$; y (c) $K_0$ emulada. Las tres se evalúan con el \emph{mismo} costo continuo:
+$J(K)=\tr(P_KX_0)$, donde $P_K=A_K^\top P_KA_K+W_K$, $A_K=A_d-B_dK$ y
+$W_K=Q_d-N_dK-K^\top N_d^\top+K^\top R_dK$. La covarianza inicial declarada es $X_0=x_0x_0^\top$ con
+$x_0=[0,\,0.05,\,0,\,0]^\top$ (C1). El óptimo continuo es $J_{\mathrm{cont}}=x_0^\top P_0x_0=\Jcont$.
+
+\paragraph{Desarrollo.} La Fig.~\ref{fig:e51} muestra el barrido de 58 periodos entre 0.5 y 40~ms. En $T_s=2$~ms:
+$J_a=\Jados$, $J_b=\Jbdos$ y $J_c=\Jcdos$. La pérdida de (a) crece como $T_s^{\pendA}$ y la de (c) como
+$T_s^{\pendC}$; la ganancia emulada se vuelve inestable desde $T_s\approx\TsInestC$~ms. La diferencia entre (b) y (a)
+está al nivel del redondeo en 2~ms ($\gapdos$) y llega solo a $\gapcuarenta$ en 40~ms, con pendiente $\approx\pendGap$.
+Se observó $J_a\le J_b\le J_c$ en todo el barrido.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{e5_1_costo_vs_Ts.pdf}
+\caption{E5.1. Izquierda: pérdida frente al óptimo continuo. Derecha: pérdida de la aproximación $Q_0T_s,R_0T_s$ frente
+al costo exacto (la franja gris es el nivel de redondeo). Datos: \texttt{datos/e5\_1.json}.}\label{fig:e51}
+\end{figure}
+
+\paragraph{Controlabilidad.} Por el teorema de Kalman, Ho y Narendra \cite{kalman1963}, si $(A,B)$ es controlable,
+$(A_d,B_d)$ lo es siempre que dos autovalores distintos de $A$ con igual parte real no cumplan
+$T_s(\lambda_i-\lambda_j)=2\pi jk$ ($k\neq0$). Además, el factor ZOH $\Gamma=\int_0^{T_s}e^{A\tau}d\tau$ tiene
+autovalores $(e^{\lambda T_s}-1)/\lambda$ (o $T_s$ si $\lambda=0$), que no se anulan para $\lambda$ real. Aquí
+$\mathrm{rank}\,\mathcal C(A,B)=4$ y los autovalores $\{\eigA\}$ son reales y distintos. No hay dos con igual parte real,
+así que \emph{ningún} $T_s>0$ destruye la controlabilidad. Numéricamente, el margen PBH
+$\min_\lambda\sigma_{\min}[\lambda I-A_d,\ B_d/\|B_d\|]$ nunca se anula (mínimo $\pbhMin$, en $T_s=0.5$~ms), aunque decrece
+con $T_s$; eso es condicionamiento, no pérdida de rango (Fig.~\ref{fig:ctrb}). \emph{Contraejemplo}: el oscilador
+$\ddot y=-\omega^2y+u$ ($\lambda=\pm j\omega$) con $T_s=\pi/\omega$ da $A_d=-I$ y $\mathrm{rank}\,\mathcal C(A_d,B_d)=\rangoOsc$.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\linewidth]{e5_1_controlabilidad.pdf}
+\caption{Margen PBH del par muestreado: péndulo (izquierda) y oscilador con $\omega=10$~rad/s (derecha).}\label{fig:ctrb}
+\end{figure}
+
+\paragraph{Verificación.} Residuo relativo máximo de la DARE: $\residuoMax$. Diferencia máxima entre el doblamiento y la
+iteración de Hewer: $\difHewerMax$. Integrando el lazo muestreado con la planta continua (200 subpasos por periodo,
+trapecios) se reproduce el costo de Lyapunov con diferencia $\verifSimMax$. SciPy (\texttt{solve\_discrete\_are} con
+término cruzado) reproduce los tres costos con diferencia máxima $\vpCostos$ y $K_{\mathrm{DARE}}$ con $\vpKdare$. Van Loan
+coincide con una cuadratura adaptativa con diferencia $\vpVanLoan$. En el simulador no lineal del kit (C1, estado real), el costo
+medido con \texttt{metricas\_qube} es $\JCunoNL$, frente a $\JCunoLyap$ predicho ($\difCunoNL\,\%$, por la regla del
+trapecio sobre las muestras y la no linealidad).
+
+\paragraph{Interpretación.} (a) es óptima para el lazo muestreado con cualquier $x_0$, así que $J_a\le J_b,J_c$ es un
+teorema que la simulación confirma. La pérdida de (a) es $O(T_s^2)$. Como el costo es estacionario en el óptimo,
+el error de ganancia de (b) entra cuadráticamente, y la brecha (b)--(a) es diminuta. Contribuye además que $Q_0B=0$:
+$Q_0$ solo pesa posiciones y $B$ solo actúa sobre velocidades, de modo que $N_d=Q_0AB\,T_s^3/6+O(T_s^4)$ en vez de
+$O(T_s^2)$. La emulación (c) no tiene en cuenta el retenedor y pierde unas cuatro veces más; se desestabiliza cuando
+$T_s$ deja de ser pequeño frente a la dinámica de lazo cerrado.
+
+\subsection{E5.2 Una muestra de retardo}
+\paragraph{Planteamiento.} Con retardo, el simulador aplica en $[t_k,t_{k+1})$ la acción calculada en $t_{k-1}$. Con el
+estado aumentado $s_k=[x_k^\top\ v_k]^\top$, $v_k=u_{k-1}$, el modelo exacto es
+$s_{k+1}=A_zs_k+B_zu_k$, con $A_z=\big[\begin{smallmatrix}A_d&B_d\\0&0\end{smallmatrix}\big]$ y $B_z=[0\ 1]^\top$.
+El costo continuo del intervalo $k$ es $s_k^\top W_ds_k$ y \emph{no} depende de $u_k$ ($R=0$). Desplazando un periodo,
+$J=s_0^\top W_ds_0+\sum_k (A_zs_k+B_zu_k)^\top W_d(A_zs_k+B_zu_k)$, que es un LQR estándar con
+$Q_z=A_z^\top W_dA_z$, $N_z=A_z^\top W_dB_z$ y $R_z=R_d>0$ (\texttt{src/aumentar\_retardo.m}).
+\paragraph{Desarrollo.} La ganancia sin compensar $K_a(T_s)$, aplicada con retardo (lazo $[A_d\ B_d;-K_a\ 0]$), cruza
+$\rho=1$ en $T_s=\TsCrit$~ms (bisección); la $K_0$ emulada lo hace antes, en $\TsCritKcero$~ms (Fig.~\ref{fig:e52}).
+En $T_s=2$~ms: $\rho=\rhoUncDos$; $J$ sin retardo $=\JndDos$, con retardo sin compensar $=\JuncDos$ ($+\incUncDos\,\%$)
+y con el rediseño $K_z=\Kzdos$ (sobre $[x;\,v]$) $=\JaugDos$ ($+\incAugDos\,\%$). El rediseño queda estable en todo el
+barrido; en 40~ms el retardo cuesta un $\incAugCuarenta\,\%$ aun rediseñando.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{e5_2_retardo.pdf}
+\caption{E5.2. Radio espectral con una muestra de retardo y aumento de costo frente al diseño sin retardo.}\label{fig:e52}
+\end{figure}
+
+\paragraph{Verificación.} El costo de la DARE aumentada coincide con el de Lyapunov del lazo $A_z-B_zK_z$ con la
+etapa $s^\top W_ds$ (diferencia $\difAugLyap$) y con una simulación directa en Python ($\vpJaug$). SciPy
+(\texttt{brentq}) da $T_{s,c}=\TsCritPy$~ms (diferencia $\TsCritDif$), y $K_z$ coincide con $\vpKz$. En el simulador no
+lineal del kit (estado real, \texttt{retardo=1}, $\alpha_0=0.01$): en $T_s=\simTsA$~ms ($\rho=\simRhoA$) el resultado es
+\simExA; en $T_s=\simTsB$~ms ($\rho=\simRhoB$) es \simExB, con oscilación creciente ($|\alpha|$ final de $\simAlfB$~rad).
+
+\paragraph{Escenarios con retardo (2~ms, filtro base, ruido).} $J$ de C1/C2/C3/C3b sin retardo:
+\RndCuno/\RndCdos/\RndCtres/\RndCtresb. Con retardo sin compensar: \RunCuno/\RunCdos/\RunCtres/\RunCtresb.
+Con el rediseño: \RreCuno/\RreCdos/\RreCtres/\RreCtresb. Todos los casos resultan exitosos.
+\paragraph{Interpretación.} En 2~ms el radio es cercano a 1 por el modo lento del brazo (casi integrador), no por el
+retardo. El retardo cuesta información: incluso el óptimo aumentado pierde $\incAugDos\,\%$, porque actúa con un
+periodo de atraso sobre un modo inestable ($9.95$~rad/s). El desfase extra de un retardo de una muestra,
+$\omega_cT_s$, consume el margen de fase del LQR; esto fija $T_{s,c}$. En los escenarios no lineales, el rediseño
+mejora C1, C3 y C3b (alrededor de un 2\,\%), pero no C2 (un 0.6\,\% peor). Su optimalidad vale para el modelo lineal sin
+saturación y con $u_{-1}=0$, y C2 satura ($\max|u_c|$ de decenas de voltios).
+
+\subsection{E5.3 Iteración de política con modelo (Hewer) y Q-learning cuadrático}
+\paragraph{Planteamiento.} Para una política $u=-Kx$, la función $Q_K(x,u)=z^\top Hz$ con $z=[x^\top\ u]^\top$ cumple la
+ecuación de Bellman $z_k^\top Hz_k-\bar z_{k+1}^\top H\bar z_{k+1}=c_k$, donde $\bar z_{k+1}=[x_{k+1}^\top,\,-(Kx_{k+1})^\top]^\top$
+y $c_k=z_k^\top W_dz_k$. Esta relación vale para cualquier $u_k$, incluida la exploración. Con la base cuadrática
+$\phi(z)=[z_iz_j]_{i\le j}$ ($p=15$; $p=21$ con retardo), $H$ se estima por mínimos cuadrados con $N\ge p$ muestras, y
+la mejora es $K\leftarrow H_{uu}^{-1}H_{ux}$ \cite{bradtke1994}. Sin ruido, cada evaluación es exacta y la secuencia
+coincide con la iteración de Hewer \cite{hewer1971}. El algoritmo solo usa $(x_k,u_k,x_{k+1},c_k)$; el costo de
+etapa $W_d$ se supone conocido, como en \cite{bradtke1994}. La ganancia inicial segura es $K_0$ emulada
+($\rho=\rhoKcero$ en 2~ms).
+Si $P_K$ es el costo de la política, la función $Q$ exacta es
+\[
+H=\begin{bmatrix}Q_d+A_d^\top P_KA_d & N_d+A_d^\top P_KB_d\\ N_d^\top+B_d^\top P_KA_d & R_d+B_d^\top P_KB_d\end{bmatrix},\qquad
+H_{uu}^{-1}H_{ux}=(R_d+B_d^\top P_KB_d)^{-1}(B_d^\top P_KA_d+N_d^\top),
+\]
+que es exactamente la mejora de Hewer. Si la evaluación por mínimos cuadrados es exacta (sin ruido y con rango $p$),
+ambas iteraciones generan la misma secuencia de ganancias; Q-learning solo cambia de dónde sale $P_K$.
+
+\paragraph{Desarrollo.} Hewer converge cuadráticamente; los errores relativos de $K_j$ son $\hewerErr$
+(Fig.~\ref{fig:e53}). El Q-learning sobre el modelo lineal sin ruido (solo como generador de datos), con
+exploración gaussiana de $\sigma_e=0.5$~V, se comporta así:
+\begin{itemize}
+\item con $N<15$ muestras por iteración el sistema es indeterminado y diverge (error final $\errNcatorce$ con $N=14$);
+\item con $N\ge15$ converge en 3 iteraciones, igual que Hewer. El mínimo es $\muestrasConv$ muestras ($N=\Nopt$), y
+se repite en 20 semillas;
+\item sin exploración el rango de los regresores es $\rangoSinExp<15$: $u=-Kx$ confina $z$ a un subespacio de dimensión
+4, y una forma cuadrática en 4 variables tiene solo 10 coeficientes. Esa es la condición de excitación persistente;
+\item con retardo ($p=21$) se necesitan $\muestrasRetardo$ muestras, y con $N=20$ el rango cae a $\rangoRetVeinte$.
+\end{itemize}
+En el simulador no lineal del kit (estado real, sin ruido), el aprendizaje en línea con \texttt{ctrl\_qlearning}
+(10 iteraciones de 60 muestras) da errores de $\errKitSigA$, $\errKitSigB$ y $\errKitSigC$ para
+$\sigma_e=0.1,\,0.5,\,2$~V, y de $\errKitRet$ con retardo. La ganancia reportada es
+$K_{\mathrm{QL}}=\Kql$ frente a $K_{\mathrm{DARE}}=\Kdare$.
+\begin{table}[h]\centering\small
+\caption{Ganancias aprendidas en línea en el simulador no lineal del kit (estado real, sin ruido).}\label{tab:e53}
+\input{tabla_e53}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{e5_3_convergencia.pdf}
+\caption{E5.3. Hewer (con modelo), Q-learning con $p=15$ y con retardo ($p=21$); línea punteada: $10^{-6}$.}\label{fig:e53}
+\end{figure}
+
+\paragraph{Verificación.} Prueba escalar de la guía superada (Tabla~\ref{tab:pc}). Una implementación independiente en
+NumPy (\texttt{python/verificacion\_independiente.py}) alcanza $10^{-6}$ con $\qlNumpy$ muestras. La reproducción de la
+ley sobre el registro (\texttt{ql\_registro}) coincide con el $u_c$ registrado por el simulador.
+
+\paragraph{Interpretación.} Con datos exactos, el número de muestras lo fija la identificabilidad de $H$
+($p$ por iteración) y no la estadística. La convergencia hereda la rapidez cuadrática de Hewer. En la planta no lineal el
+error crece con $\sigma_e$ porque la exploración saca al sistema de la región lineal: es un sesgo de modelo, no de ruido.
+
+\subsection{E5.4 Datos realistas: cuantización y velocidades estimadas}
+\paragraph{Planteamiento.} Se repite el aprendizaje con los datos que realmente tiene el controlador: $\hat x_k$ del filtro
+base (ángulos cuantizados, velocidades estimadas), con ruido de par y $T_s=2$~ms. El experimento seguro aplica $K_0+e_k$
+durante 5~s desde el equilibrio, con 20 semillas por amplitud $\sigma_e\in\{0.5,1,2,4\}$~V. Con los \emph{mismos} datos se
+comparan:
+\begin{itemize}
+\item Q-LS: mínimos cuadrados ordinarios, como en \cite{bradtke1994};
+\item Q-IV: variables instrumentales con instrumento $\phi(z_k)$ (LSTD-Q, \cite{bradtke1996}) y una columna constante
+para el costo medio del ruido;
+\item ID: identificación de $(A,B)$ por mínimos cuadrados más la DARE.
+\end{itemize}
+Las variantes con asterisco usan el estado real, lo que aísla el efecto de la estimación (la cuantización y el
+filtro) del efecto del ruido de proceso.
+
+\paragraph{Desarrollo.} Con $N=\Nmax$ y $\sigma_e=2$~V (Fig.~\ref{fig:e54}), los errores relativos medianos de $K$ son:
+Q-LS $\errQLS\,\%$ (las 20 ganancias, inestables), Q-IV $\errQIV\,\%$, Q-IV* $\errQIVx\,\%$, ID $\errID\,\%$ e ID* $\errIDx\,\%$.
+El sesgo $\|\bar K-K_{\mathrm{DARE}}\|/\|K_{\mathrm{DARE}}\|$ vale $\sesQIV\,\%$ para Q-IV, frente a $\sesQIVx\,\%$ para Q-IV*.
+Con más datos, el sesgo de Q-IV* cae ($\sesQIVxquin\to\sesQIVxmil\to\sesQIVx\,\%$ con $N=500,1000,\Nmax$), mientras el de
+Q-IV no baja de forma sistemática ($\sesQIVquin\to\sesQIVmil\to\sesQIV\,\%$). Por componente (Fig.~\ref{fig:comp}), el sesgo de Q-IV es $\sesCompQIV\,\%$,
+dominado por $K_\theta$. Con $\sigma_e=4$~V los errores bajan a $\errQIVcuatro\,\%$ (Q-IV) y $\errIDcuatro\,\%$ (ID), con
+$\fracSatCuatro\,\%$ de periodos saturados.
+
+\begin{table}[h]\centering\small
+\caption{E5.4. Error relativo mediano de $K$ [\%] con $N=\Nmax$ y, entre paréntesis, ganancias inestables de 20.
+Mismos datos para todas las columnas; el asterisco indica estado real.}\label{tab:e54}
+\input{tabla_e54}
+\end{table}
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{e5_4_sesgo.pdf}
+\caption{E5.4. Error mediano frente a la amplitud de exploración y sesgo frente a $N$ (20 semillas).}\label{fig:e54}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.62\linewidth]{e5_4_componentes.pdf}
+\caption{E5.4. Sesgo por componente de la ganancia aprendida ($\sigma_e=2$~V).}\label{fig:comp}
+\end{figure}
+
+\paragraph{Interpretación: errores en las variables.} En la regresión de Bellman el regresor
+$\phi(z_k)-\phi(\bar z_{k+1})$ contiene $x_{k+1}=A_dx_k+B_du_k+w_k$, de modo que el ruido $w_k$ aparece a la vez en el
+regresor y en el error de la ecuación. Mínimos cuadrados ordinarios es entonces inconsistente, y el sesgo no se
+reduce con más datos: Q-LS falla igual con el estado real (Q-LS*, error $\errQLSx\,\%$). El instrumento $\phi(z_k)$ no está correlacionado con
+$w_k$, por lo que Q-IV* es consistente y su sesgo decrece con $N$. Con $\hat x$, en cambio, el error de estimación
+$\tilde x_k=\hat x_k-x_k$ entra en el propio instrumento: está correlacionado con $\tilde x_{k+1}$ (el filtro tiene
+memoria) y con la cuantización. El sesgo se estanca: es el sesgo por errores en las variables. $K_\theta$ es la
+componente peor identificada porque el modo del brazo es casi un integrador poco excitado, con peso pequeño en
+$Q_0$; por la misma razón ese error pesa poco en el costo. La identificación es más robusta porque estima 20
+parámetros lineales en lugar de una forma cuadrática con 15 coeficientes y regresores al cuadrado, que amplifican el ruido.
+
+\subsection{E5.5 Seguridad y comparación con identificación}
+\paragraph{Costo de la exploración.} Con $u_k=-K_0x_k+e_k$, la parte del estado debida a la exploración evoluciona
+como $x^e_{k+1}=A_Kx^e_k+B_de_k$, donde $A_K=A_d-B_dK_0$. Su costo de etapa es
+$x^{e\top}W_Kx^e+2x^{e\top}(N_d-K_0^\top R_d)e_k+e_k^\top R_de_k$. Como $e_k$ es independiente de $x^e_k$, el término
+cruzado tiene media nula. La covarianza estacionaria cumple $\Sigma_e=A_K\Sigma_eA_K^\top+\sigma_e^2B_dB_d^\top$, y por
+la identidad dual de Lyapunov $\tr(W_K\Sigma_e)=\sigma_e^2B_d^\top P_{K_0}B_d$, con $P_{K_0}=A_K^\top P_{K_0}A_K+W_K$.
+El costo medio por etapa aumenta entonces en $\sigma_e^2(B_d^\top P_{K_0}B_d+R_d)$. Los términos cruzados con la parte
+debida al ruido de par también tienen media nula, porque las dos excitaciones son independientes y las líneas base
+usan las mismas semillas de ruido. En $N$ muestras,
+$\Delta J=N\sigma_e^2(B_d^\top P_{K_0}B_d+R_d)$. Con $\sigma_e=2$~V y 5~s, la simulación da
+$\Delta J=\costoExp$ (\texttt{costo\_exploracion}), frente a $\costoExpTeo$ predicho ($\costoExpDif\,\%$ de diferencia). Eso es
+$\costoExpRel$ veces el costo de 5~s sin exploración ($\JbaseK$), y unas $\razonExpCuno$ veces el costo de recuperar la condición
+inicial de C1. Con 4~V la simulación ($\dJmedioD$) queda por debajo de la fórmula ($\dJteoD$) porque la saturación
+recorta la exploración (Fig.~\ref{fig:e55}).
+
+\paragraph{Restricciones.} En el experimento seguro con $K_0$ fija no hubo ninguna violación de $|\theta|\le\pi/2$
+($\violExp$ muestras; $\max|\theta|=\maxThetaExpC$~rad). En cambio, desplegar en línea cada política aprendida
+(\texttt{ctrl\_qlearning} con datos realistas, $\sigma_e=2$~V, 10 corridas) da (Fig.~\ref{fig:lin}):
+\begin{itemize}
+\item Q-LS con $N=500$: política final inestable en $\linAines$/10 y violaciones en $\linAviol$/10;
+\item Q-IV con $N=500$: $\linBines$/10 y $\linBviol$/10;
+\item Q-IV con $N=2500$: $\linCines$/10 y $\linCviol$/10, con error mediano del $\linCerr\,\%$.
+\end{itemize}
+Una mejora estimada con pocos datos ruidosos puede desestabilizar el lazo, y el siguiente lote, ya divergente y
+saturado, no corrige el error.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{e5_5_exploracion.pdf}
+\caption{E5.5. Costo de la exploración (simulación y fórmula) y comparación con los mismos datos; las cifras indican cuántas
+de las 20 ganancias aprendidas son inestables.}\label{fig:e55}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.6\linewidth]{e5_5_linea.pdf}
+\caption{E5.5. Aprendizaje en línea con despliegue de cada política: inestabilidad y violaciones de recorrido.}\label{fig:lin}
+\end{figure}
+
+\paragraph{Comparación con los mismos datos.} En los cuatro niveles de exploración, la identificación con DARE tiene
+menor error. Sumando las 80 experiencias, Q-IV produce $\compQIVins$ ganancias inestables e ID, $\compIDins$. Sin ruido,
+la identificación es exacta con $n+m=5$ muestras (error $\idCinco$), frente a $\muestrasConv$ del Q-learning.
+
+\paragraph{Interpretación.} En esta planta, el algoritmo sin modelo paga su generalidad: necesita más datos, sufre más
+el ruido de medición y no ofrece un certificado antes de desplegar. Coincide con \cite{recht2019,dean2020}. Un
+protocolo seguro es explorar con una política fija estabilizante, aprender fuera de línea y desplegar solo después de
+una comprobación, por ejemplo la estabilidad del lazo con el modelo identificado.
+
+% =====================================================================
+\section{Escenarios C1--C5}
+Mejor diseño del grupo: $K_{\mathrm{DARE}}$ con el costo muestreado exacto a $T_s=2$~ms, con filtro base, saturación,
+cuantización y ruido (Tabla~\ref{tab:esc}, generada desde \texttt{results.json}). Fig.~\ref{fig:esc}: C1 y C2.
+
+\begin{table}[h]\centering\small
+\caption{Métricas del Anexo B con $K_{\mathrm{DARE}}$ (simulador del kit, semilla de ruido 1).}\label{tab:esc}
+\begin{tabular}{lccccccc}
+\toprule
+Escenario & estado & $J$ & $t_s$ [s] & $\max|u_c|$ [V] & $\max|u|$ [V] & frac.\ sat. & $\max|\theta|$ [rad]\\\midrule
+C1 & \estCuno & \JCuno & \tsCuno & \mucCuno & \muCuno & \fsCuno & \mthCuno\\
+C2 & \estCdos & \JCdos & \tsCdos & \mucCdos & \muCdos & \fsCdos & \mthCdos\\
+C3 & \estCtres & \JCtres & \tsCtres & \mucCtres & \muCtres & \fsCtres & \mthCtres\\
+C3b & \estCtresb & \JCtresb & \tsCtresb & \mucCtresb & \muCtresb & \fsCtresb & \mthCtresb\\
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{C4} (200 plantas, $\pm20\,\%$ en $m_p,L_p,R_m,k_t$): $\CcuatroExito$/$\CcuatroN$ exitosas (tasa $\CcuatroTasa$);
+sobre las exitosas, $J=\CcuatroJ\pm\CcuatroJd$ (p95 $\CcuatroJp$), $t_s$ medio $\CcuatroTs$~s y
+$\max|u_c|$ medio $\CcuatroUc$~V (p95 $\CcuatroUcp$). Fallidas: \CcuatroFallidos. \textbf{C5}: no aplica a E5.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\linewidth]{escenarios_C1_C2.pdf}
+\caption{C1 y C2 con $K_{\mathrm{DARE}}$: estado real y estimado, $u_c$ y $u$ (líneas punteadas: $\pm V_{\max}$).}\label{fig:esc}
+\end{figure}
+$K_{\mathrm{DARE}}$ difiere de $K_0$ en un $\difKdareKcero\,\%$ (es algo menos agresiva, pues incluye el retenedor), y sus métricas
+son casi idénticas a las del diseño base ($J$ de C1: $\JCuno$ frente a $\JbaseCuno$ con $K_0$). Eso es coherente con E5.1: a 2~ms el muestreo no es la limitación.
+C2 satura, como anticipa la guía ($\max|u_c|=\mucCdos$~V, fracción saturada $\fsCdos$), y aun así se recupera sin violar el recorrido.
+
+% =====================================================================
+\section{Conclusiones}
+\begin{enumerate}
+\item \textbf{Muestreo.} A 2~ms la implementación digital pierde $\incAdos\,\%$ del óptimo continuo con la DARE exacta y
+$\incCdos\,\%$ emulando $K_0$. La pérdida escala como $T_s^2$. La aproximación $Q_0T_s,R_0T_s$ es prácticamente
+exacta en esta planta. Ningún $T_s$ destruye la controlabilidad, porque los autovalores de $A$ son reales y distintos.
+\item \textbf{Retardo.} Una muestra de retardo cuesta más que el muestreo: $+\incAugDos\,\%$ aun rediseñando a 2~ms. La
+ganancia sin compensar se desestabiliza desde $T_s=\TsCrit$~ms ($\TsCritKcero$~ms para $K_0$ emulada).
+\item \textbf{Aprendizaje.} Sin ruido, el Q-learning recupera la DARE con $\muestrasConv$ muestras (3 iteraciones), si
+hay exploración (rango 15). Con datos realistas, los mínimos cuadrados ordinarios fallan. Las variables
+instrumentales reducen el sesgo, pero los errores en $\hat x$ dejan un sesgo de $\sesQIV\,\%$ que no desaparece con
+más datos. La identificación más la DARE es más precisa y más segura con los mismos datos.
+\item \textbf{Costo y riesgo.} La exploración cuesta $N\sigma_e^2(B_d^\top P_{K_0}B_d+R_d)$, verificado al
+$\costoExpDif\,\%$. El riesgo real es desplegar políticas intermedias mal estimadas.
+\end{enumerate}
+\textbf{Límites de validez.} Los resultados suponen el modelo nominal del kit, la convención de inercias de la guía,
+el costo $(Q_0,R_0)$ conocido por el algoritmo de aprendizaje y una exploración gaussiana. Todo se estudió en
+simulación: el ruido de par es blanco y la cuantización es la del simulador, sin fricción de Coulomb ni juego mecánico.
+En la planta real, la fricción seca agregaría un error de modelo que afecta por igual a Q-learning y a la
+identificación lineal, y el retardo de cómputo sería fraccionario ($\tau<T_s$), con un periodo crítico mayor que el
+calculado. Las comparaciones de E5.4 y E5.5 usan 20 semillas por configuración: las tasas de inestabilidad (por
+ejemplo 5/20) tienen intervalos de confianza amplios y deben leerse como órdenes de magnitud. El sesgo se
+mide con la media de 20 ganancias, que es sensible a las ganancias atípicas (inestables); por eso varía de forma no
+monótona con $\sigma_e$, y el error mediano (Tabla~\ref{tab:e54}) es el indicador más estable. Con
+amortiguamientos o inercias identificados experimentalmente cambiarían las cifras, aunque no los órdenes de magnitud.
+
+\begin{thebibliography}{99}\small
+\bibitem{astrom1997} K.~J. Åström, B.~Wittenmark, \emph{Computer-Controlled Systems: Theory and Design}, 3.ª ed., Prentice Hall, 1997.
+\bibitem{bradtke1994} S.~J. Bradtke, B.~E. Ydstie, A.~G. Barto, ``Adaptive linear quadratic control using policy iteration'', \emph{Proc.\ American Control Conference}, vol.~3, pp.~3475--3479, 1994. doi:10.1109/ACC.1994.735224.
+\bibitem{bradtke1996} S.~J. Bradtke, A.~G. Barto, ``Linear least-squares algorithms for temporal difference learning'', \emph{Machine Learning}, 22, pp.~33--57, 1996. doi:10.1007/BF00114723.
+\bibitem{cazzolato2011} B.~S. Cazzolato, Z.~Prime, ``On the dynamics of the Furuta pendulum'', \emph{Journal of Control Science and Engineering}, 2011. doi:10.1155/2011/528341.
+\bibitem{dean2020} S.~Dean, H.~Mania, N.~Matni, B.~Recht, S.~Tu, ``On the sample complexity of the linear quadratic regulator'', \emph{Found.\ Comput.\ Math.}, 20(4), pp.~633--679, 2020. doi:10.1007/s10208-019-09426-y.
+\bibitem{hewer1971} G.~Hewer, ``An iterative technique for the computation of the steady state gains for the discrete optimal regulator'', \emph{IEEE Trans.\ Autom.\ Control}, 16(4), pp.~382--384, 1971. doi:10.1109/TAC.1971.1099755.
+\bibitem{kalman1963} R.~E. Kalman, Y.~C. Ho, K.~S. Narendra, ``Controllability of linear dynamical systems'', \emph{Contributions to Differential Equations}, 1, pp.~189--213, 1963.
+\bibitem{kiumarsi2018} B.~Kiumarsi, K.~G. Vamvoudakis, H.~Modares, F.~L. Lewis, ``Optimal and autonomous control using reinforcement learning: a survey'', \emph{IEEE Trans.\ Neural Netw.\ Learn.\ Syst.}, 29(6), pp.~2042--2062, 2018. doi:10.1109/TNNLS.2017.2773458.
+\bibitem{kleinman1968} D.~L. Kleinman, ``On an iterative technique for Riccati equation computations'', \emph{IEEE Trans.\ Autom.\ Control}, 13(1), pp.~114--115, 1968. doi:10.1109/TAC.1968.1098829.
+\bibitem{lewis2009} F.~L. Lewis, D.~Vrabie, ``Reinforcement learning and adaptive dynamic programming for feedback control'', \emph{IEEE Circuits Syst.\ Mag.}, 9(3), pp.~32--50, 2009. doi:10.1109/MCAS.2009.933854.
+\bibitem{linxu2006} W.-W. Lin, S.-F. Xu, ``Convergence analysis of structure-preserving doubling algorithms for Riccati-type matrix equations'', \emph{SIAM J.\ Matrix Anal.\ Appl.}, 28(1), pp.~26--39, 2006. doi:10.1137/040617650.
+\bibitem{quanser2016} Quanser Inc., \emph{QUBE-Servo 2 User Manual}, 2016.
+\bibitem{recht2019} B.~Recht, ``A tour of reinforcement learning: the view from continuous control'', \emph{Annu.\ Rev.\ Control Robot.\ Auton.\ Syst.}, 2, pp.~253--279, 2019. doi:10.1146/annurev-control-053018-023825.
+\bibitem{vanloan1978} C.~F. Van Loan, ``Computing integrals involving the matrix exponential'', \emph{IEEE Trans.\ Autom.\ Control}, 23(3), pp.~395--404, 1978. doi:10.1109/TAC.1978.1101743.
+\bibitem{vrabie2009} D.~Vrabie, O.~Pastravanu, M.~Abu-Khalaf, F.~L. Lewis, ``Adaptive optimal control for continuous-time linear systems based on policy iteration'', \emph{Automatica}, 45(2), pp.~477--484, 2009. doi:10.1016/j.automatica.2008.08.017.
+\end{thebibliography}
+
+% =====================================================================
+\appendix
+\section{Fichas de evidencia}
+\ficha{Modelo propio (OE1)}
+{La linealización propia coincide con el kit ($\errKitA$) y con el jacobiano numérico ($\errJacA$), por debajo de $10^{-6}$.}
+{Tabla~\ref{tab:modelo}; \texttt{modelo\_verificacion.m}, \texttt{python/deduccion\_modelo.py}, \texttt{datos/modelo.json}.}
+{Deducción simbólica independiente en SymPy ($\errSimbA$) y jacobiano del modelo del kit ($\errJacKitA$).}
+{Varilla uniforme y $J_r$ respecto del pivote. Con $m_rr^2/12$ cambiarían $A$ y $B$ y la comparación con el kit fallaría.}
+
+\ficha{E5.1}
+{A 2~ms la DARE exacta pierde $\incAdos\,\%$ y $K_0$ emulada $\incCdos\,\%$ del óptimo continuo; la pérdida es $O(T_s^2)$
+y ningún $T_s$ destruye la controlabilidad.}
+{Fig.~\ref{fig:e51} y \ref{fig:ctrb}; \texttt{e5\_1\_muestreo.m}, \texttt{datos/e5\_1.json}.}
+{Simulación fina del lazo muestreado ($\verifSimMax$); SciPy ($\vpCostos$); Hewer frente a doblamiento ($\difHewerMax$);
+contraejemplo del oscilador (rango \rangoOsc).}
+{$X_0=x_0x_0^\top$ de C1. Con otra covarianza cambian las cifras, pero no el orden $J_a\le J_b\le J_c$, que vale para todo $x_0$.
+Si $A$ tuviera autovalores complejos, existirían periodos patológicos.}
+
+\ficha{E5.2}
+{Con una muestra de retardo, la ganancia DARE sin compensar es inestable desde $T_s=\TsCrit$~ms; a 2~ms el rediseño
+aumentado cuesta $+\incAugDos\,\%$ frente a no tener retardo.}
+{Fig.~\ref{fig:e52}; \texttt{e5\_2\_retardo.m}, \texttt{datos/e5\_2.json}, clave \texttt{Ts\_critico\_retardo}.}
+{SciPy \texttt{brentq} ($\TsCritPy$~ms); simulador no lineal del kit a $0.9T_{s,c}$ (\simExA) y $1.1T_{s,c}$ (\simExB); Lyapunov
+frente a DARE aumentada ($\difAugLyap$); prueba escalar 1.04250.}
+{Retardo exacto de una muestra y $u_{-1}=0$. Con un retardo fraccionario $\tau<T_s$ el periodo crítico aumentaría.}
+
+\ficha{E5.3}
+{Sin ruido, el Q-learning con $p=15$ alcanza error $<10^{-6}$ con $\muestrasConv$ muestras (3 iteraciones); sin exploración el
+rango es $\rangoSinExp<15$.}
+{Fig.~\ref{fig:e53}; \texttt{e5\_3\_qlearning.m}, \texttt{datos/e5\_3.json}, claves \texttt{K\_qlearning}, \texttt{muestras\_convergencia}.}
+{Implementación NumPy independiente ($\qlNumpy$ muestras); prueba escalar de la guía; Hewer (secuencia idéntica).}
+{Datos sin ruido y costo de etapa conocido. Con ruido la cifra deja de valer (E5.4).}
+
+\ficha{E5.4}
+{Con $\hat x$ cuantizado y estimado, Q-LS falla ($\errQLS\,\%$) y Q-IV queda sesgado un $\sesQIV\,\%$, sesgo que no baja con $N$;
+con el estado real, el sesgo de Q-IV* cae a $\sesQIVx\,\%$.}
+{Fig.~\ref{fig:e54} y \ref{fig:comp}; \texttt{e5\_4\_realista.m}, \texttt{cache/e5\_4\_lotes.mat} (semillas 1--20 y 101--120).}
+{Mismos datos con el estado real (separa ruido de proceso y errores en las variables) e identificación + DARE.}
+{Exploración gaussiana independiente del ruido y filtro base fijo. Con un estimador mejor (E2) el sesgo de Q-IV bajaría.}
+
+\ficha{E5.5}
+{La exploración con $\sigma_e=2$~V durante 5~s cuesta $\Delta J=\costoExp$, sin violaciones con política fija; el despliegue en línea
+viola el recorrido en $\linBviol$/10 corridas.}
+{Fig.~\ref{fig:e55} y \ref{fig:lin}; \texttt{e5\_5\_seguridad.m}, clave \texttt{costo\_exploracion}.}
+{Fórmula cerrada $N\sigma_e^2(B_d^\top P_{K_0}B_d+R_d)=\costoExpTeo$ (diferencia $\costoExpDif\,\%$), recalculada en SciPy.}
+{Sin saturación (con 4~V la fórmula sobreestima) y lazo estable durante la exploración.}
+
+\section{Predicciones}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l p{2.1cm} X X l@{}}
+\toprule
+\texttt{id} & Registro (H1) & Enunciado (tipo, base) & Resultado & Acierto \\
+\midrule
+P1 & 11/11/2026 18:37, correo institucional & $J_a\le J_b\le J_c$, brecha creciente con $T_s$, y los tres a menos del 1\,\% del óptimo continuo a 2~ms (SIGNO, IA)
+& Orden confirmado en todo el barrido; a 2~ms, $+\incAdos\,\%$, $+\incAdos\,\%$ y $+\incCdos\,\%$ & SI \\
+P2 & ídem & Con una muestra de retardo, $T_{s,c}$ entre 15 y 35~ms (ORDEN, IA) & $T_{s,c}=\TsCrit$~ms, ligeramente por debajo del rango:
+el rediseño de $K_a(T_s)$ es más agresivo de lo supuesto & NO \\
+P3 & ídem & Sin ruido, error $<10^{-6}$ en menos de 10 iteraciones y 1000 muestras; con datos realistas, sesgo entre 1 y 10\,\% (ORDEN, IA)
+& $\muestrasConv$ muestras en 3 iteraciones; con datos realistas el sesgo es $\sesQIV\,\%$ (Q-IV) y $\sesID\,\%$ (ID); Q-LS falla & PARCIAL \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Verificación de referencias}
+Salida de \texttt{python/verificar\_referencias.py} (consulta a Crossref):
+{\scriptsize\verbatiminput{../datos/verificacion_referencias.txt}}
+\end{document}
