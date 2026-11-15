@@ -20,7 +20,7 @@ respalda la frase del informe. Basta con el resumen (abstract) y la sección ind
 | Rojas | lewis2009 | Q-learning para el LQR discreto (programación dinámica adaptativa) | La sección de Q-learning para sistemas lineales discretos | IEEE Xplore |
 | Zárate | bradtke1996 | LSTD: mínimos cuadrados para TD con variables instrumentales | El algoritmo LSTD y su relación con variables instrumentales | Springer / biblioteca |
 | Zárate | recht2019 | Comparación con modelo frente a sin modelo en el LQR | El caso de estudio de LQR | También en arXiv |
-| Zárate | dean2020 | Identificación + diseño (equivalencia cierta, Coarse-ID) y número de muestras | El resumen y el planteamiento de Coarse-ID | También en arXiv |
+| Zárate | dean2020 | Identificación por mínimos cuadrados + diseño robusto al error del modelo (Coarse-ID); cotas del número de muestras; la equivalencia cierta pura puede no estabilizar con pocos datos | El resumen, la sección 1 y los experimentos (comparación con el diseño nominal) | También en arXiv (1710.01688) |
 
 ## Cómo registrarlo
 1. Lee la fuente. Si respalda la frase, abre `python/verificar_referencias.py` y cambia el último valor de esa referencia

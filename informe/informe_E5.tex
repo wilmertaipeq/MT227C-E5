@@ -13,16 +13,16 @@
 regulador (muestreo y retardo), y puede un algoritmo que no conoce $(A,B)$ recuperar la solución de la ecuación de
 Riccati discreta con los datos de un experimento seguro? ¿Con cuántos datos y a qué costo durante el aprendizaje?
 \end{pregunta}
-Con $T_s=2$~ms el muestreo cuesta muy poco: la DARE con el costo muestreado exacto pierde
-$\incAdos\,\%$ frente al óptimo continuo (desde la condición inicial de C1), y la ganancia continua
-emulada, $\incCdos\,\%$. En cambio, una sola muestra de retardo encarece el lazo en
-$\incUncDos\,\%$ sin compensar y en $\incAugDos\,\%$ aun rediseñando con el modelo aumentado; la ganancia sin compensar
-se vuelve inestable a partir de $T_s=\TsCrit$~ms. Sin ruido, el Q-learning cuadrático ($p=15$) recupera la ganancia de la
-DARE con error relativo menor que $10^{-6}$ usando $\muestrasConv$ muestras. Con mediciones cuantizadas y
-velocidades estimadas, los mínimos cuadrados ordinarios fallan (error del $\errQLS\,\%$). Las variables
-instrumentales dejan un sesgo del $\sesQIV\,\%$, y la identificación más la DARE con los mismos datos, del $\sesID\,\%$.
-La exploración cuesta $\Delta J=N\sigma_e^2(B_d^\top P_{K_0}B_d+R_d)$. Con una política fija no hubo violaciones,
-pero desplegar en línea cada política aprendida (Q-IV, $N=500$) violó $|\theta|\le\pi/2$ en $\linBviol$ de 10 corridas.
+Con $T_s=2$~ms el muestreo cuesta muy poco (la DARE con el costo muestreado exacto pierde $\incAdos\,\%$ frente al
+óptimo continuo y la ganancia continua emulada, $\incCdos\,\%$), pero una sola muestra de retardo encarece el lazo en
+$\incUncDos\,\%$ ($\incAugDos\,\%$ aun rediseñando) y vuelve inestable la ganancia sin compensar a partir de
+$T_s=\TsCrit$~ms. Sin ruido, el Q-learning cuadrático ($p=15$) recupera la ganancia de la DARE con error menor que
+$10^{-6}$ en $\muestrasConv$ muestras; con mediciones cuantizadas y velocidades estimadas, los mínimos cuadrados
+ordinarios fallan (error del $\errQLS\,\%$), las variables instrumentales dejan un sesgo del $\sesQIV\,\%$ y la
+identificación más la DARE con los mismos datos, del $\sesID\,\%$. Explorar con $\sigma_e=2$~V durante 5~s cuesta
+$\Delta J=\costoExp$ (la fórmula $N\sigma_e^2(B_d^\top P_{K_0}B_d+R_d)$ da $\costoExpTeo$) sin violaciones con una
+política fija, mientras que desplegar en línea cada política aprendida (Q-IV, $N=500$) violó $|\theta|\le\pi/2$ en
+$\linBviol$ de 10 corridas.
 
 \tableofcontents
 
@@ -43,8 +43,10 @@ Demuestran convergencia a la ganancia óptima si el par es controlable, la ganan
 señal tiene excitación persistente. Ese resultado es sin ruido. Con ruido, la regresión de Bellman tiene errores en
 las variables, y la versión con variables instrumentales (LSTD) es consistente bajo ruido de proceso \cite{bradtke1996}.
 Estas ideas forman la programación dinámica adaptativa \cite{lewis2009,kiumarsi2018}, con extensiones a tiempo
-continuo \cite{vrabie2009}. La alternativa \emph{con modelo} identifica $(A,B)$ y aplica equivalencia cierta, y se
-ha mostrado más eficiente en datos en el LQR \cite{recht2019,dean2020}.
+continuo \cite{vrabie2009}. La alternativa \emph{con modelo} identifica $(A,B)$ por mínimos cuadrados y diseña con ese
+modelo; en el LQR se ha mostrado más eficiente en datos que los métodos sin modelo \cite{recht2019}. Dean et al.~\cite{dean2020}
+acotan cuántas muestras necesita la identificación y diseñan un controlador robusto al error del modelo (Coarse-ID),
+porque la equivalencia cierta pura puede no estabilizar el sistema real con pocos datos.
 
 \textbf{Qué falta y qué aporta este trabajo.} Esas comparaciones suelen hacerse sobre modelos lineales con ruido gaussiano
 y estado medido. Aquí se estudian sobre la planta no lineal del péndulo de Furuta \cite{cazzolato2011,quanser2016},
@@ -395,7 +397,9 @@ menor error. Sumando las 80 experiencias, Q-IV produce $\compQIVins$ ganancias i
 la identificación es exacta con $n+m=5$ muestras (error $\idCinco$), frente a $\muestrasConv$ del Q-learning.
 
 \paragraph{Interpretación.} En esta planta, el algoritmo sin modelo paga su generalidad: necesita más datos, sufre más
-el ruido de medición y no ofrece un certificado antes de desplegar. Coincide con \cite{recht2019,dean2020}. Un
+el ruido de medición y no ofrece un certificado antes de desplegar. Coincide con \cite{recht2019}. Aquí la identificación se usó con
+equivalencia cierta; Dean et al.~\cite{dean2020} proponen además acotar el error del modelo para garantizar la estabilidad antes de
+desplegar. Un
 protocolo seguro es explorar con una política fija estabilizante, aprender fuera de línea y desplegar solo después de
 una comprobación, por ejemplo la estabilidad del lazo con el modelo identificado.
 

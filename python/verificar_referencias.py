@@ -41,7 +41,7 @@ REFS = [
     ('recht2019', '10.1146/annurev-control-053018-023825', 'A Tour of Reinforcement Learning', 'Recht', 2019,
      'comparación con modelo frente a sin modelo en LQR', False),
     ('dean2020', '10.1007/s10208-019-09426-y', 'On the Sample Complexity of the Linear Quadratic Regulator', 'Dean', 2020,
-     'identificación + diseño (equivalencia cierta / Coarse-ID)', False),
+     'identificación por mínimos cuadrados + diseño robusto (Coarse-ID); cotas de muestras', False),
 ]
 SIN_DOI = [
     ('quanser2016', 'Quanser Inc., QUBE-Servo 2 User Manual, 2016 (tabla 2.2 de parámetros).'),
