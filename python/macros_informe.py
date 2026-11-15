@@ -62,6 +62,9 @@ mac('JCunoNL', '%.6f' % e1['J_C1_nolineal']); mac('JCunoLyap', '%.6f' % e1['J_C1
 mac('difCunoNL', pct(e1['J_C1_nolineal']/e1['J_C1_lyap'] - 1, 1))
 mac('pbhMin', sci(min(e1['pbh']))); mac('rangoOsc', '%d' % e1['osc']['rango'])
 mac('Kados', vec(e1['Ts2']['Ka'], 3))
+pb = np.array(e1['pbh'], float)
+mac('pbhTsMin', '%.1f' % (1e3*Ts[int(np.argmin(pb))])); mac('pbhMax', sci(pb.max())); mac('pbhTsMax', '%.0f' % (1e3*Ts[int(np.argmax(pb))]))
+mac('polRapido', '%.1f' % abs(min(ea))); mac('polInestable', '%.2f' % max(ea))
 # ---------- E5.2 ----------
 mac('TsCrit', '%.2f' % (1e3*R['Ts_critico_retardo'])); mac('TsCritKcero', '%.2f' % (1e3*e2['Ts_critico_K0']))
 mac('TsCritPy', '%.2f' % (1e3*VP['Ts_critico_scipy'])); mac('TsCritDif', sci(VP['Ts_critico_dif']))
@@ -77,9 +80,18 @@ for nm, k in (('C1', 'Cuno'), ('C2', 'Cdos'), ('C3', 'Ctres'), ('C3b', 'Ctresb')
     e = e2['esc'][nm]
     mac('Rnd' + k, '%.4f' % e['J_sin_retardo']); mac('Run' + k, '%.4f' % e['J_retardo_sin_comp']); mac('Rre' + k, '%.4f' % e['J_retardo_redisenado'])
 mac('incAugCuarenta', pct(e2['inc_aug'][-1], 0))
+# cambio relativo del costo al rediseñar con retardo (no lineal): negativo = mejora
+dre = {nm: e2['esc'][nm]['J_retardo_redisenado']/e2['esc'][nm]['J_retardo_sin_comp'] - 1 for nm in ('C1', 'C2', 'C3', 'C3b')}
+mej = [-dre[nm] for nm in ('C1', 'C3', 'C3b')]
+mac('mejRedMin', pct(min(mej), 1)); mac('mejRedMax', pct(max(mej), 1)); mac('empRedCdos', pct(dre['C2'], 1))
 # ---------- E5.3 ----------
 he = e3['hewer']['err']; mac('hewerErr', r',\ '.join(sci(x) for x in he[:5]))
 mac('muestrasConv', '%d' % R['muestras_convergencia']); mac('Nopt', '%d' % e3['N_optimo'])
+mac('itConv', '%d' % round(R['muestras_convergencia']/e3['N_optimo']))
+rq = [np.nan if v is None else v for v in e3['rep_N15']]
+mac('repQuinceIgual', '%d' % sum(1 for v in rq if v == R['muestras_convergencia'])); mac('repQuinceTotal', '%d' % len(rq))
+mac('repQuinceMin', '%d' % np.nanmin(rq)); mac('repQuinceMax', '%d' % np.nanmax(rq))
+mac('hewerErrDos', sci(he[2]))
 mac('rangoSinExp', '%d' % e3['sin_exploracion']['rango'])
 ql = {q['N']: q for q in e3['ql_lineal']}
 mac('errNcatorce', '%.2f' % ql[14]['err'][-1]); mac('errNquince', sci(ql[15]['err'][-1]))
@@ -137,7 +149,7 @@ mac('CcuatroJ', '%.4f' % c4['J']['media']); mac('CcuatroJd', '%.4f' % c4['J']['d
 mac('CcuatroTs', '%.3f' % c4['ts']['media']); mac('CcuatroUc', '%.2f' % c4['max_uc']['media']); mac('CcuatroUcp', '%.2f' % c4['max_uc']['p95'])
 mac('CcuatroTh', '%.3f' % c4['max_theta']['p95'])
 fall = c4['fallidos']; fall = fall if isinstance(fall, list) else [fall]
-mac('CcuatroFallidos', ', '.join(str(x) for x in fall) if fall else 'ninguno')
+mac('CcuatroFallidos', ', '.join(str(x) for x in fall) if fall else 'ninguna')
 os.makedirs('informe', exist_ok=True)
 open(os.path.join('informe', 'numeros.tex'), 'w', encoding='utf-8').write('% Generado por python/macros_informe.py desde results.json y datos/*.json. No editar.\n' + '\n'.join(out) + '\n')
 print('informe/numeros.tex: %d macros' % len(out))

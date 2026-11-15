@@ -6,8 +6,10 @@ Estados por referencia con DOI:
   3. respaldo revisado   : lo confirma el grupo leyendo la fuente (campo 'respaldo' abajo).
 Un fallo de red se registra como "no verificado (fallo de red)", no como cita falsa.
 Las referencias sin DOI (manuales, libros) se listan con su registro estable.
+Si no hay red para NINGUNA referencia, no se sobrescribe la salida anterior (se avisa y se conserva).
 Uso: python3 -I python/verificar_referencias.py  -> datos/verificacion_referencias.txt
 """
+import datetime
 import json
 import os
 import re
@@ -61,7 +63,8 @@ def consultar(doi):
         return json.load(r)['message']
 
 
-lineas = ['Verificación de referencias contra Crossref', '=' * 60]
+lineas = ['Verificación de referencias contra Crossref (consulta: %s)' % datetime.date.today().isoformat(), '=' * 60]
+fallos_red = 0
 for clave, doi, tit, autor, anio, afirm, resp in REFS:
     try:
         m = consultar(doi)
@@ -79,13 +82,19 @@ for clave, doi, tit, autor, anio, afirm, resp in REFS:
             estado = 'NO RESUELVE (404)'
         else:
             estado = 'no verificado (fallo de red)'
-    estado += '; respaldo: ' + ('revisado' if resp else 'pendiente (lectura del grupo)')
+            fallos_red += 1
     lineas.append('%-13s %-36s %s' % (clave, doi, estado))
     lineas.append('%13s respalda: %s' % ('', afirm))
+    lineas.append('%13s respaldo: %s' % ('', 'revisado' if resp else 'pendiente (lectura del grupo)'))
 lineas.append('-' * 60)
 lineas.append('Referencias sin DOI (registro estable):')
 for clave, txt in SIN_DOI:
     lineas.append('%-14s %s' % (clave, txt))
 os.makedirs('datos', exist_ok=True)
+salida = os.path.join('datos', 'verificacion_referencias.txt')
+if fallos_red == len(REFS) and os.path.exists(salida):
+    print('AVISO: sin conexión a Crossref; se conserva la verificación anterior en ' + salida)
+    print('       Vuelve a correr este script con internet antes de compilar el informe.')
+    raise SystemExit(0)
 open(os.path.join('datos', 'verificacion_referencias.txt'), 'w', encoding='utf-8').write('\n'.join(lineas) + '\n')
 print('\n'.join(lineas))

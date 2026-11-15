@@ -54,7 +54,8 @@ guardar_json(fullfile(dd, 'escenarios.json'), E);
 % ---------- 4. results.json (Anexo A) ----------
 p = parametros_qube(); d = diseno_base_qube();
 [A, B, A5, B5] = lineal_propio(p);
-r.grupo = 'MT227C 2026-2, encargo E5 (control óptimo digital): [integrantes]';
+r.grupo = ['MT227C 2026-2, encargo E5 (control óptimo digital): Taipe Quispe, Wilmer Gianpier; ' ...
+           'Pacheco Rodriguez, Flor Arashely; Rojas Zelada, Elvis Janpieer; Zárate Manchay, Rosa Illari'];
 r.encargo = 'E5';
 r.software = struct('simulacion', soft, 'kit', 'kit_MT227C_L3L4_v1.1.1', ...
     'figuras_y_verificacion', 'Python 3 con numpy, scipy, sympy y matplotlib (ver README)');

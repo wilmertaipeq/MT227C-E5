@@ -17,7 +17,7 @@ The loss scales as $T_s^2$, and no sampling period destroys controllability beca
 A single sample of delay costs $+\incAugDos\,\%$ even after an exact augmented redesign, and the uncompensated
 gain becomes unstable for $T_s>\TsCrit$~ms.
 \item \emph{Noise-free Q-learning recovers the DARE exactly} (card E5.3). Quadratic Q-learning with $p=15$
-parameters reaches a relative gain error below $10^{-6}$ after $\muestrasConv$ samples (3 policy iterations, the
+parameters reaches a relative gain error below $10^{-6}$ after $\muestrasConv$ samples (\itConv{} policy iterations, the
 same as Hewer's model-based iteration). Exploration is necessary: without it the regressor rank drops to $\rangoSinExp$.
 \item \emph{With realistic data, errors-in-variables dominate} (cards E5.4, E5.5). With quantized encoders and
 estimated velocities, ordinary least squares fails ($\errQLS\,\%$ error). Instrumental variables leave a $\sesQIV\,\%$

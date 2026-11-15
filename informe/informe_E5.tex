@@ -82,7 +82,7 @@ La deducción simbólica completa está en \texttt{python/deduccion\_modelo.py} 
 
 \textbf{Reducción a 4 estados.} El modelo de 5 estados tiene un polo eléctrico en $\poloElec$~rad/s
 ($\tau_e=L_m/R_m\approx\tauElec$~ms). Los polos mecánicos son $\{\eigA\}$~rad/s, y al eliminar la armadura cambian solo
-$\difPolosMec$ (relativo). Como $\tau_e\ll T_s=2$~ms y $\tau_e\ll 1/17.6$~s, por perturbación singular se impone
+$\difPolosMec$ (relativo). Como $\tau_e\ll T_s=2$~ms y $\tau_e\ll 1/\polRapido$~s, por perturbación singular se impone
 $L_m\to0$, es decir, $i_a=(V_m-k_m\dot\theta)/R_m$. La fricción viscosa del brazo queda entonces aumentada a
 $D_r+k_tk_m/R_m$.
 
@@ -197,8 +197,8 @@ $T_s(\lambda_i-\lambda_j)=2\pi jk$ ($k\neq0$). Además, el factor ZOH $\Gamma=\i
 autovalores $(e^{\lambda T_s}-1)/\lambda$ (o $T_s$ si $\lambda=0$), que no se anulan para $\lambda$ real. Aquí
 $\mathrm{rank}\,\mathcal C(A,B)=4$ y los autovalores $\{\eigA\}$ son reales y distintos. No hay dos con igual parte real,
 así que \emph{ningún} $T_s>0$ destruye la controlabilidad. Numéricamente, el margen PBH
-$\min_\lambda\sigma_{\min}[\lambda I-A_d,\ B_d/\|B_d\|]$ nunca se anula (mínimo $\pbhMin$, en $T_s=0.5$~ms), aunque decrece
-con $T_s$; eso es condicionamiento, no pérdida de rango (Fig.~\ref{fig:ctrb}). \emph{Contraejemplo}: el oscilador
+$\min_\lambda\sigma_{\min}[\lambda I-A_d,\ B_d/\|B_d\|]$ nunca se anula: crece con $T_s$ (de $\pbhMin$ en $T_s=\pbhTsMin$~ms a $\pbhMax$ en $\pbhTsMax$~ms), porque
+$A_d\to I$ y $B_d\to0$ cuando $T_s\to0$; eso es condicionamiento, no pérdida de rango (Fig.~\ref{fig:ctrb}). \emph{Contraejemplo}: el oscilador
 $\ddot y=-\omega^2y+u$ ($\lambda=\pm j\omega$) con $T_s=\pi/\omega$ da $A_d=-I$ y $\mathrm{rank}\,\mathcal C(A_d,B_d)=\rangoOsc$.
 
 \begin{figure}[h]\centering
@@ -250,9 +250,9 @@ lineal del kit (estado real, \texttt{retardo=1}, $\alpha_0=0.01$): en $T_s=\simT
 Con el rediseño: \RreCuno/\RreCdos/\RreCtres/\RreCtresb. Todos los casos resultan exitosos.
 \paragraph{Interpretación.} En 2~ms el radio es cercano a 1 por el modo lento del brazo (casi integrador), no por el
 retardo. El retardo cuesta información: incluso el óptimo aumentado pierde $\incAugDos\,\%$, porque actúa con un
-periodo de atraso sobre un modo inestable ($9.95$~rad/s). El desfase extra de un retardo de una muestra,
+periodo de atraso sobre un modo inestable ($\polInestable$~rad/s). El desfase extra de un retardo de una muestra,
 $\omega_cT_s$, consume el margen de fase del LQR; esto fija $T_{s,c}$. En los escenarios no lineales, el rediseño
-mejora C1, C3 y C3b (alrededor de un 2\,\%), pero no C2 (un 0.6\,\% peor). Su optimalidad vale para el modelo lineal sin
+mejora C1, C3 y C3b (entre $\mejRedMin$ y $\mejRedMax\,\%$), pero no C2 (un $\empRedCdos\,\%$ peor). Su optimalidad vale para el modelo lineal sin
 saturación y con $u_{-1}=0$, y C2 satura ($\max|u_c|$ de decenas de voltios).
 
 \subsection{E5.3 Iteración de política con modelo (Hewer) y Q-learning cuadrático}
@@ -277,8 +277,10 @@ ambas iteraciones generan la misma secuencia de ganancias; Q-learning solo cambi
 exploración gaussiana de $\sigma_e=0.5$~V, se comporta así:
 \begin{itemize}
 \item con $N<15$ muestras por iteración el sistema es indeterminado y diverge (error final $\errNcatorce$ con $N=14$);
-\item con $N\ge15$ converge en 3 iteraciones, igual que Hewer. El mínimo es $\muestrasConv$ muestras ($N=\Nopt$), y
-se repite en 20 semillas;
+\item con $N\ge15$ converge en $\itConv$ iteraciones, igual que Hewer. El mínimo es $\muestrasConv$ muestras ($N=\Nopt$),
+y se repite en $\repQuinceIgual$ de $\repQuinceTotal$ semillas; en la restante bastan $\repQuinceMin$, porque tras dos
+iteraciones el error de Hewer ya es $\hewerErrDos$, apenas por encima del umbral, y el error numérico de los mínimos
+cuadrados lo deja por debajo. El conteo depende, por tanto, del umbral $10^{-6}$ elegido;
 \item sin exploración el rango de los regresores es $\rangoSinExp<15$: $u=-Kx$ confina $z$ a un subespacio de dimensión
 4, y una forma cuadrática en 4 variables tiene solo 10 coeficientes. Esa es la condición de excitación persistente;
 \item con retardo ($p=21$) se necesitan $\muestrasRetardo$ muestras, y con $N=20$ el rango cae a $\rangoRetVeinte$.
@@ -434,7 +436,7 @@ $\incCdos\,\%$ emulando $K_0$. La pérdida escala como $T_s^2$. La aproximación
 exacta en esta planta. Ningún $T_s$ destruye la controlabilidad, porque los autovalores de $A$ son reales y distintos.
 \item \textbf{Retardo.} Una muestra de retardo cuesta más que el muestreo: $+\incAugDos\,\%$ aun rediseñando a 2~ms. La
 ganancia sin compensar se desestabiliza desde $T_s=\TsCrit$~ms ($\TsCritKcero$~ms para $K_0$ emulada).
-\item \textbf{Aprendizaje.} Sin ruido, el Q-learning recupera la DARE con $\muestrasConv$ muestras (3 iteraciones), si
+\item \textbf{Aprendizaje.} Sin ruido, el Q-learning recupera la DARE con $\muestrasConv$ muestras (\itConv{} iteraciones), si
 hay exploración (rango 15). Con datos realistas, los mínimos cuadrados ordinarios fallan. Las variables
 instrumentales reducen el sesgo, pero los errores en $\hat x$ dejan un sesgo de $\sesQIV\,\%$ que no desaparece con
 más datos. La identificación más la DARE es más precisa y más segura con los mismos datos.
@@ -497,7 +499,7 @@ frente a DARE aumentada ($\difAugLyap$); prueba escalar 1.04250.}
 {Retardo exacto de una muestra y $u_{-1}=0$. Con un retardo fraccionario $\tau<T_s$ el periodo crítico aumentaría.}
 
 \ficha{E5.3}
-{Sin ruido, el Q-learning con $p=15$ alcanza error $<10^{-6}$ con $\muestrasConv$ muestras (3 iteraciones); sin exploración el
+{Sin ruido, el Q-learning con $p=15$ alcanza error $<10^{-6}$ con $\muestrasConv$ muestras (\itConv{} iteraciones); sin exploración el
 rango es $\rangoSinExp<15$.}
 {Fig.~\ref{fig:e53}; \texttt{e5\_3\_qlearning.m}, \texttt{datos/e5\_3.json}, claves \texttt{K\_qlearning}, \texttt{muestras\_convergencia}.}
 {Implementación NumPy independiente ($\qlNumpy$ muestras); prueba escalar de la guía; Hewer (secuencia idéntica).}
@@ -523,15 +525,17 @@ viola el recorrido en $\linBviol$/10 corridas.}
 \toprule
 \texttt{id} & Registro (H1) & Enunciado (tipo, base) & Resultado & Acierto \\
 \midrule
-P1 & 11/11/2026 18:37, correo institucional & $J_a\le J_b\le J_c$, brecha creciente con $T_s$, y los tres a menos del 1\,\% del óptimo continuo a 2~ms (SIGNO, IA)
+P1 & 11/11/2026 18:37, correo institucional\textsuperscript{*} & $J_a\le J_b\le J_c$, brecha creciente con $T_s$, y los tres a menos del 1\,\% del óptimo continuo a 2~ms (SIGNO, IA)
 & Orden confirmado en todo el barrido; a 2~ms, $+\incAdos\,\%$, $+\incAdos\,\%$ y $+\incCdos\,\%$ & SI \\
 P2 & ídem & Con una muestra de retardo, $T_{s,c}$ entre 15 y 35~ms (ORDEN, IA) & $T_{s,c}=\TsCrit$~ms, ligeramente por debajo del rango:
 el rediseño de $K_a(T_s)$ es más agresivo de lo supuesto & NO \\
 P3 & ídem & Sin ruido, error $<10^{-6}$ en menos de 10 iteraciones y 1000 muestras; con datos realistas, sesgo entre 1 y 10\,\% (ORDEN, IA)
-& $\muestrasConv$ muestras en 3 iteraciones; con datos realistas el sesgo es $\sesQIV\,\%$ (Q-IV) y $\sesID\,\%$ (ID); Q-LS falla & PARCIAL \\
+& $\muestrasConv$ muestras en $\itConv$ iteraciones; con datos realistas el sesgo es $\sesQIV\,\%$ (Q-IV) y $\sesID\,\%$ (ID); Q-LS falla & PARCIAL \\
 \bottomrule
 \end{tabularx}
 \end{center}
+{\footnotesize\textsuperscript{*}El correo del 11/11/2026 (18:37) se envió por error solo a la cuenta institucional del
+remitente; se reenvió sin cambios al docente el 15/11/2026 a las 7:24. Captura en \texttt{04\_Comprobantes}.\par}
 
 \section{Verificación de referencias}
 Salida de \texttt{python/verificar\_referencias.py} (consulta a Crossref):

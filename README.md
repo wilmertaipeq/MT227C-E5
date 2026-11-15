@@ -26,14 +26,14 @@ del informe, leídos de `results.json`, así que ningún número se escribe a ma
 
 | Componente | Versión |
 |---|---|
-| GNU Octave (ejecución de referencia) | 8.4.0 (conda-forge), gráficos `fltk` sobre Xvfb para los videos |
-| MATLAB | R2021a o posterior (sin toolboxes; probar en el equipo del grupo) |
+| GNU Octave (desarrollo; los resultados oficiales son de MATLAB) | 8.4.0 (conda-forge), gráficos `fltk` sobre Xvfb para los videos |
+| MATLAB (ejecución oficial) | R2021a (sin toolboxes) |
 | Kit del curso | `kit_MT227C_L3L4_v1.1.1` (en `kit/`, sin modificar) |
 | Python | 3.x con numpy 2.5, scipy 1.18, sympy 1.14 y matplotlib |
 | ffmpeg | solo para videos en Octave (`compat_octave/VideoWriter.m`) |
 | LaTeX | TeX Live 2023 (pdflatex) |
 
-Tiempo de `run_all(true)` en Octave: alrededor de 30 min. MATLAB debería ser más rápido. Con las cachés tarda unos 10 min.
+Tiempo de `run_all(true)`: unos 5 min en MATLAB R2021a (unos 30 min en Octave). Las cachés `cache/*.mat` se generaron en MATLAB; Octave da otros números aleatorios con la misma semilla.
 
 ## Estructura
 
@@ -56,9 +56,10 @@ E5.5 en línea: exploración 201-210, ruido 1-10. Todas están también en `resu
 
 ## Pendientes del grupo antes de entregar
 
-1. Completar los nombres, códigos y subsecciones en `informe/preambulo.tex` (macro `\portada`).
-2. Registrar la fecha y hora del envío institucional de las predicciones (Anexo B del informe).
-3. Correr `python3 python/verificar_referencias.py` con internet (en el entorno de la IA Crossref estaba bloqueado),
-   leer las fuentes y marcar `respaldo revisado`.
-4. Correr `run_all` en MATLAB y regenerar los videos con el `VideoWriter` nativo.
-5. Exportar la conversación con la IA a `ia/conversacion.md` y completar en el anexo de IA lo que hizo el grupo.
+Ya están hechos: la portada, el registro de predicciones (Anexo B), la corrida oficial en MATLAB, los videos y la
+comprobación de los DOI en Crossref. Falta:
+
+1. Que cada integrante lea sus fuentes (`LECTURA_FUENTES.md`), marque `respaldo revisado` en
+   `python/verificar_referencias.py` y suba sus cambios con su propia cuenta.
+2. Completar "Qué hizo el grupo" en `informe/anexo_IA_E5.tex` y exportar las conversaciones con la IA a `ia/`.
+3. Recompilar los PDF, entregar y preparar la defensa (`defensa/LEEME.md`).

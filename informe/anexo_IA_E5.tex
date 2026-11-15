@@ -9,7 +9,9 @@
 \section{Resumen del trabajo}
 \textbf{Herramienta y modelo.} Claude (Anthropic), modelo \emph{Claude Opus 5.5}, en claude.ai, en una sesión con
 ejecución de código: GNU Octave 8.4.0 con el kit del curso v1.1.1, Python 3 con NumPy, SciPy, SymPy y Matplotlib,
-y \LaTeX. La sesión se realizó el 8 de noviembre de 2026.
+y \LaTeX. El trabajo se hizo en varias sesiones entre el 8 y el 13 de noviembre de 2026. Desde el 13 de noviembre se
+continuó en otra cuenta de claude.ai (mismo modelo), a partir del proyecto completo y de un resumen escrito de su estado.
+La corrida oficial de \texttt{run\_all} es de MATLAB R2021a, en el equipo del grupo.
 
 \textbf{Qué se hizo con asistencia de IA.} Prácticamente todo el encargo:
 \begin{itemize}
@@ -24,11 +26,12 @@ y \LaTeX. La sesión se realizó el 8 de noviembre de 2026.
 
 \textbf{Qué hizo el grupo.}
 \begin{itemize}
-\item \emph{Taipe Quispe:} eligió el encargo E5 y registró las predicciones por correo institucional (11/11/2026, 18:37).
+\item \emph{Taipe Quispe:} eligió el encargo E5 y registró las predicciones por correo institucional (11/11/2026, 18:37); por error lo envió solo a su propia cuenta y
+lo reenvió sin cambios al docente el 15/11/2026 a las 7:24.
 Instaló el entorno (Python y librerías) y ejecutó \texttt{run\_all} en MATLAB R2021a. La primera corrida falló en C4;
 reportó el error a la IA y repitió con \texttt{run\_all(true)} hasta obtener el \texttt{results.json} validado. Corrió
 la verificación de referencias contra Crossref (12/12 DOI resuelven) y confirmó el reparto de subsecciones.
-\item \emph{Pacheco Rodríguez:} [completar: qué revisó de E5.2 y de los escenarios, qué verificó o corrigió].
+\item \emph{Pacheco Rodriguez:} [completar: qué revisó de E5.2 y de los escenarios, qué verificó o corrigió].
 \item \emph{Rojas Zelada:} [completar: qué revisó de E5.3, qué verificó o corrigió].
 \item \emph{Zárate Manchay:} [completar: qué revisó de E5.4 y E5.5, qué verificó o corrigió].
 \item \emph{Todos:} [completar: lectura de las fuentes asignadas (respaldo revisado) y práctica de la defensa con el
@@ -57,6 +60,17 @@ que tema no contiene tanta teoria?
 \begin{recuadro}[title=Prompt 4]
 entonces haremos la 5
 \end{recuadro}
+\subsection{Continuación en otra cuenta (13 de noviembre de 2026)}
+\begin{recuadro}[title={Prompt 5 (con el proyecto completo en ZIP y acceso a la carpeta del grupo)}]
+Buenos dias señor Claude, vamos a continuar con este trabajo de control moderno que quedo a medias, en este zip deberia
+encontrarse toda la informacion necesaria para cotinuar y ademas tienes el acceso a la carpeta del proyecto, antes de que
+continuemos quisiera que hagas una revision exhaustiva de todo el proyecto y me garantices de que tienes todo lo
+necesario para continuar o si necesitas mayor informacion o si hay algun error en el proyecto por corregir
+\end{recuadro}
+\begin{recuadro}[title=Prompt 6]
+1) Lo envie para mi mismo por ahora, 2) Aplica las correcciones y dame todo el codigo necesario para yo copiarlo
+directamente a matlab
+\end{recuadro}
 
 \section{Forma de resolución}
 \begin{description}[style=nextline,leftmargin=1.2em]
@@ -65,7 +79,8 @@ buscó texto oculto (color blanco, letra diminuta, caracteres invisibles) y no s
 pruebas con respuesta conocida de la guía y todas eran correctas. Se advirtió que la extracción de texto del PDF muestra
 ``$R_0 = 1012$'' cuando el valor es $1/10^2$.
 \item[H1] La IA redactó las predicciones P1--P3 el 8 de noviembre de 2026, antes de correr cualquier simulación,
-y el grupo las registró por correo institucional (wilmer.taipe.q@uni.pe) el 11 de noviembre de 2026 a las 18:37.
+y el grupo las registró por correo institucional (wilmer.taipe.q@uni.pe) el 11 de noviembre de 2026 a las 18:37. Ese correo se envió por error solo a la propia cuenta del remitente; se
+reenvió sin cambios al docente el 15 de noviembre de 2026 a las 7:24.
 \textbf{Declaración:} el registro institucional es \emph{posterior} a las simulaciones que hizo la IA el 8 de noviembre;
 el texto registrado es el mismo que la IA escribió antes de simular, como muestra la conversación exportada. En el texto
 registrado se omitió la base de cada predicción, que es IA en las tres. Después se deducen el modelo (SymPy), su linealización analítica y la verificación contra el kit, y
@@ -119,7 +134,12 @@ La rejilla no contenía $T_s=\pi/\omega$; se agregaron los puntos exactos \\
 20 & Ejecución & Primera corrida de \texttt{run\_all} en MATLAB con las cachés generadas en Octave & Consola de MATLAB & \textbf{error} &
 MATLAB y Octave dan secuencias aleatorias distintas con la misma semilla: la caché de C4 no coincidía y el costo de exploración mezclaba ambas plataformas. Se regeneraron las cachés en MATLAB con \texttt{run\_all(true)} y se relajó la comparación de la caché a una tolerancia relativa de $10^{-9}$ \\
 21 & Ejecución & Detección de Python y codificación en Windows & Consola de MATLAB & \textbf{error} & \texttt{python3} no existe en Windows: ahora se prueba \texttt{python3}, \texttt{python} y \texttt{py}. UTF-8 explícito y fórmulas de SymPy en ASCII \\
-22 & Refs. & DOI de las 13 referencias & Búsqueda web de los metadatos; script de Crossref & parcial & En el entorno de la IA la red bloqueó Crossref; el grupo debe correr el script \\
+22 & Refs. & DOI de las 12 referencias que lo tienen & Búsqueda web de los metadatos; script de Crossref & correcto & En el entorno de la IA la red bloqueó Crossref; el grupo corrió el script con internet el 11/11: 12/12 resuelven \\
+23 & Informe & Texto redactado con los números de Octave & Contraste con el \texttt{results.json} de MATLAB (11/11) & \textbf{error} & Cuatro frases no coincidían con la corrida oficial; se corrigieron \\
+24 & Informe & ``El mínimo de $\muestrasConv$ muestras se repite en 20 semillas'' & Revisión completa en la segunda cuenta (13/11): recálculo en SciPy y contraste frase a frase con \texttt{datos/*.json} & \textbf{error} & Con MATLAB se repite en $\repQuinceIgual$ de $\repQuinceTotal$; en una semilla bastan $\repQuinceMin$ porque el error de Hewer tras dos iteraciones ($\hewerErrDos$) está al borde del umbral. Ahora el texto sale de macros \\
+25 & Informe & ``El margen PBH decrece con $T_s$'' & Contraste con \texttt{datos/e5\_1.json} y la Fig.~2 & \textbf{error} & Es al revés: crece con $T_s$ (de $\pbhMin$ a $\pbhMax$) \\
+26 & Informe & Cifras escritas a mano ($1/17.6$~s, $9.95$~rad/s, ``un 2\,\%'', ``0.6\,\%'', ``3 iteraciones'') & Búsqueda de cifras literales en el \texttt{.tex} & advertencia & Coincidían con \texttt{results.json}, pero rompían la regla; ahora son macros \\
+27 & Entregables & Campo \texttt{grupo} de \texttt{results.json}; Anexo C del informe & Lectura de \texttt{results.json} y del PDF & \textbf{error} & \texttt{grupo} decía ``[integrantes]''; la línea de \texttt{bradtke1994} se cortaba en el margen y la verificación se borraba si se corría sin internet. Se corrigieron \texttt{run\_all.m} y \texttt{verificar\_referencias.py} \\
 \bottomrule
 \end{longtable}
 \end{center}
