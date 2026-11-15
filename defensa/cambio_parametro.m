@@ -79,6 +79,7 @@ for i = 1:numel(op.escenarios)
         e, mc.estado, mc.J, mc.max_uc, 100*mc.frac_sat, mc.max_theta, num2str(mc.ts));
 end
 fprintf('Filtro base reconstruido: error relativo de L0 frente al del kit = %.1e\n', B0.errL0);
+fprintf('Nota: con cuantización, diferencias de J menores que ~2 %% entre casos son ruido numérico.\n');
 
 if op.graficar
     for i = 1:numel(op.escenarios)
@@ -144,11 +145,15 @@ Qw = M(n + 1:end, n + 1:end)'*M(1:n, n + 1:end); Qw = (Qw + Qw')/2;
 Rv = (p.q^2/12)*eye(2);
 P = dare_sda(Ad', d.C', Qw, Rv, zeros(n, 2));
 L0 = P*d.C'/(d.C*P*d.C' + Rv);
-dd = d; dd.Ad = Ad; dd.Bd = Bd; dd.L0 = L0;
-est = estimador_base(dd);
 errL0 = NaN;
-if abs(Ts - 2e-3) < 1e-12 && abs(p.N - 2048) < 1e-9 && isequal(p, parametros_qube())
+if isequal(p, parametros_qube())
+    % Planta, Ts y encoder nominales: se usa el filtro del kit tal cual. Reconstruirlo cambia sus
+    % matrices en ~1e-16, y con la cuantización eso basta para alterar J en ~1 % (ver LEEME).
     errL0 = norm(L0 - d.L0)/norm(d.L0);
+    est = estimador_base(d);
+else
+    dd = d; dd.Ad = Ad; dd.Bd = Bd; dd.L0 = L0;
+    est = estimador_base(dd);
 end
 end
 

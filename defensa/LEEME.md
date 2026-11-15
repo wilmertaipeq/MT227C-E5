@@ -34,6 +34,12 @@ max|θ| y tiempo de establecimiento. También grafica α, θ y u (base frente a 
 `'graficar', false` para omitirlo. Al final comprueba que el filtro base reconstruido coincide con el
 `L0` del kit.
 
+**Cuidado al comparar J:** con encoders cuantizados, el lazo es muy sensible. Cambiar las matrices
+del filtro en 10⁻¹⁶ (redondeo) altera J de C1 en ~1 %, porque basta que un nivel del encoder cambie en
+algún instante. Por eso, cuando no cambian ni la planta, ni Ts, ni el encoder, el script usa el filtro
+del kit tal cual, y el caso base reproduce `results.json`. Diferencias de J menores que ~2 % entre
+casos son ruido numérico: hay que fijarse en las tendencias claras (Ts crítico, saturación, éxito).
+
 Resultados de prueba (Octave, 15/11/2026; en MATLAB el ruido aleatorio es otro y los J cambian un poco):
 
 | Cambio | Resultado principal |
@@ -42,5 +48,5 @@ Resultados de prueba (Octave, 15/11/2026; en MATLAB el ruido aleatorio es otro y
 | Peso de α × 10 | K_α 173 → 399; Ts crítico 8.26 ms; C1 satura (19.6 V) pero se establece en 0.02 s |
 | Ts = 10 ms | K_α 140; C1 y C2 siguen estables |
 | Ts = 16 ms con retardo | ρ = 1.039 > 1: C1 falla (satura el 31 % del tiempo) |
-| N = 4096 / 2048 / 1024 / 512 | J de C1 = 0.031 / 0.033 / 0.038 / 0.059. Con 512, C1 falla por poco: \|α̇\| final 0.218 > 0.2 rad/s |
+| N = 4096 / 2048 / 1024 / 512 | J de C1 = 0.031 / 0.033 / 0.038 / 0.059. Con 512, C1 falla por poco (\|α̇\| final 0.218 > 0.2 rad/s); en MATLAB también falla (J = 0.056) |
 | mp + 20 % | Con K nominal C1 y C2 siguen bien; rediseñar casi no cambia K (K_α 170) |
