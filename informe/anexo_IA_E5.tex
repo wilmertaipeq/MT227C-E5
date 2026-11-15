@@ -142,6 +142,7 @@ MATLAB y Octave dan secuencias aleatorias distintas con la misma semilla: la cac
 27 & Entregables & Campo \texttt{grupo} de \texttt{results.json}; Anexo C del informe & Lectura de \texttt{results.json} y del PDF & \textbf{error} & \texttt{grupo} decía ``[integrantes]''; la línea de \texttt{bradtke1994} se cortaba en el margen y la verificación se borraba si se corría sin internet. Se corrigieron \texttt{run\_all.m} y \texttt{verificar\_referencias.py} \\
 28 & Refs. & Cita de \texttt{dean2020} como respaldo de la equivalencia cierta & Lectura del resumen del artículo (15/11) & \textbf{error} & El artículo propone Coarse-ID (diseño robusto al error del modelo) y muestra que los esquemas que ignoran esa incertidumbre pueden no estabilizar. Se reescribieron las dos frases que lo citan \\
 29 & Informe & Resumen de siete frases & Plantilla: ``respuesta en tres frases, con números'' & advertencia & Se condensó en tres frases con las mismas macros \\
+30 & Defensa & \texttt{defensa/cambio\_parametro.m}: herramienta para ejecutar en la defensa un cambio de $Q$, $R$, $T_s$, encoder o planta (no la usa \texttt{run\_all}) & Con la planta nominal reproduce el $L_0$ del kit (error $2.5\times10^{-12}$), y con $R_0\times10$ los valores del banco ($K_\alpha=71$, $T_{s,c}=25.66$~ms) & correcto & Probado en Octave; el grupo debe correrlo en MATLAB \\
 \bottomrule
 \end{longtable}
 \end{center}

@@ -1,6 +1,46 @@
 # Defensa individual (L4)
 
-Banco de preguntas del grupo (documento compartido, se actualiza con el avance):
-https://claude.ai/artifact/2f8FB5NKbsMfhsjtdvAfFp
+Banco de preguntas del grupo (documento compartido, versión del 15/11/2026):
+https://claude.ai/artifact/81wj6D9EiTHFgQDfwyrDJm
+
+El banco anterior (https://claude.ai/artifact/2f8FB5NKbsMfhsjtdvAfFp) quedó en otra cuenta y ya no se usa.
 
 Cada integrante escribe aquí sus propias notas de estudio en `<apellido>.md` y las sube con su cuenta de Git.
+
+## Herramienta para las preguntas de "cambio de parámetro": `cambio_parametro.m`
+
+El docente puede cambiar Q, R, Ts, la resolución del encoder o un parámetro de la planta, pedir la
+predicción y **luego ejecutar**. Este script hace esa ejecución en segundos y la compara con el diseño
+base (K de la DARE con costo muestreado exacto, Ts = 2 ms, filtro base del kit). No forma parte de
+`run_all` y no cambia `results.json`.
+
+Primero di tu predicción (dirección y porqué) y después ejecuta. En MATLAB, desde `02_Proyecto`:
+
+```matlab
+addpath('defensa')
+cambio_parametro('R0', 0.1)                          % control más caro
+cambio_parametro('Q0', diag([1/(pi/4)^2, 10/(pi/36)^2, 0, 0]))
+cambio_parametro('Ts', 0.01)                         % rediseña K y el filtro para el nuevo Ts
+cambio_parametro('N', 1024)                          % resolución del encoder [cuentas/rev]
+cambio_parametro('mp', 0.024*1.2)                    % planta real distinta, K nominal
+cambio_parametro('mp', 0.024*1.2, 'redisenar', true) % ... o rediseñado con la planta nueva
+cambio_parametro('retardo', 1, 'escenarios', {'C1','C3','C3b'})
+cambio_parametro('Ts', 0.016, 'retardo', 1, 'escenarios', {'C1'})   % por encima de Ts crítico
+```
+
+Imprime K, el radio espectral, el Ts crítico con una muestra de retardo, |u_c(0)| en C1 y C2 y, para
+cada escenario, éxito, J (con Q0 y R0 nominales, comparable entre casos), max|u_c|, saturación,
+max|θ| y tiempo de establecimiento. También grafica α, θ y u (base frente a cambio); usa
+`'graficar', false` para omitirlo. Al final comprueba que el filtro base reconstruido coincide con el
+`L0` del kit.
+
+Resultados de prueba (Octave, 15/11/2026; en MATLAB el ruido aleatorio es otro y los J cambian un poco):
+
+| Cambio | Resultado principal |
+| --- | --- |
+| R0 × 10 | K_α 173 → 71; Ts crítico 14.60 → 25.66 ms; C2: max\|u_c\| 60 → 25 V |
+| Peso de α × 10 | K_α 173 → 399; Ts crítico 8.26 ms; C1 satura (19.6 V) pero se establece en 0.02 s |
+| Ts = 10 ms | K_α 140; C1 y C2 siguen estables |
+| Ts = 16 ms con retardo | ρ = 1.039 > 1: C1 falla (satura el 31 % del tiempo) |
+| N = 4096 / 2048 / 1024 / 512 | J de C1 = 0.031 / 0.033 / 0.038 / 0.059. Con 512, C1 falla por poco: \|α̇\| final 0.218 > 0.2 rad/s |
+| mp + 20 % | Con K nominal C1 y C2 siguen bien; rediseñar casi no cambia K (K_α 170) |
