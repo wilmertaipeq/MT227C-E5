@@ -1,9 +1,15 @@
 # Defensa individual (L4)
 
-Banco de preguntas del grupo (documento compartido, versión del 15/11/2026):
-https://claude.ai/artifact/81wj6D9EiTHFgQDfwyrDJm
+Hay dos versiones del banco de preguntas, una en cada cuenta de Claude que usó el grupo. Cada una solo se abre
+desde su cuenta:
 
-El banco anterior (https://claude.ai/artifact/2f8FB5NKbsMfhsjtdvAfFp) quedó en otra cuenta y ya no se usa.
+- Cuenta principal (actualizada el 16/11/2026 con las correcciones del 13–15/11 y con los resultados de
+  `cambio_parametro.m`): https://claude.ai/artifact/2f8FB5NKbsMfhsjtdvAfFp
+- Segunda cuenta (versión del 15/11/2026): https://claude.ai/artifact/81wj6D9EiTHFgQDfwyrDJm
+
+Para que todos puedan estudiarlo, conviene exportar las dos a PDF y guardarlas aquí, en `defensa/`.
+
+Guía de estudio completa (teoría desde cero y aplicación inciso por inciso): `Guia_estudio_E5.pdf`.
 
 Cada integrante escribe aquí sus propias notas de estudio en `<apellido>.md` y las sube con su cuenta de Git.
 

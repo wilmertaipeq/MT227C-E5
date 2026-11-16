@@ -1,0 +1,33 @@
+cambio_parametro('graficar', false);               % caso base: debe reproducir results.json y el L0 del kit
+
+=== cambio_parametro: sin cambios ===
+                                   BASE                           CAMBIO                        
+K                                  [-11.98, 172.93, -6.18, 9.57]  [-11.98, 172.93, -6.18, 9.57] 
+rho(Ad - Bd K) (modelo de diseño)  0.99468                        0.99468                       
+Ts crítico con 1 retardo [ms]      14.60                          14.60                         
+|u_c(0)| en C1 / C2 [V] (lineal)   8.65                           8.65                          
+                                   60.53                          60.53                         
+--- Simulador no lineal del kit (J con Q0, R0 nominales; semilla 1) ---
+C1   base  : ok    J = 0.03279   max|u_c| =   8.49 V  sat =   0.0 %  max|theta| = 0.111 rad  ts = 0.118 s
+C1   cambio: ok    J = 0.03279   max|u_c| =   8.49 V  sat =   0.0 %  max|theta| = 0.111 rad  ts = 0.118 s
+C2   base  : ok    J = 3.33499   max|u_c| =  60.48 V  sat =   1.9 %  max|theta| = 1.350 rad  ts = 1.14 s
+C2   cambio: ok    J = 3.33499   max|u_c| =  60.48 V  sat =   1.9 %  max|theta| = 1.350 rad  ts = 1.14 s
+Filtro base reconstruido: error relativo de L0 frente al del kit = 2.5e-12
+Nota: con cuantización, diferencias de J menores que ~2 % entre casos son ruido numérico.
+cambio_parametro('R0', 0.1, 'graficar', false);    % R0 x 10
+
+=== cambio_parametro: R0 = 0.1;  ===
+                                   BASE                           CAMBIO                        
+K                                  [-11.98, 172.93, -6.18, 9.57]  [-3.88, 70.80, -2.40, 4.40]   
+rho(Ad - Bd K) (modelo de diseño)  0.99468                        0.99470                       
+Ts crítico con 1 retardo [ms]      14.60                          25.66                         
+|u_c(0)| en C1 / C2 [V] (lineal)   8.65                           3.54                          
+                                   60.53                          24.78                         
+--- Simulador no lineal del kit (J con Q0, R0 nominales; semilla 1) ---
+C1   base  : ok    J = 0.03279   max|u_c| =   8.49 V  sat =   0.0 %  max|theta| = 0.111 rad  ts = 0.118 s
+C1   cambio: ok    J = 0.04275   max|u_c| =   3.48 V  sat =   0.0 %  max|theta| = 0.142 rad  ts = 0.156 s
+C2   base  : ok    J = 3.33499   max|u_c| =  60.48 V  sat =   1.9 %  max|theta| = 1.350 rad  ts = 1.14 s
+C2   cambio: ok    J = 3.68676   max|u_c| =  24.76 V  sat =   1.4 %  max|theta| = 1.508 rad  ts = 1.172 s
+Filtro base reconstruido: error relativo de L0 frente al del kit = 2.5e-12
+Nota: con cuantización, diferencias de J menores que ~2 % entre casos son ruido numérico.
+diary off

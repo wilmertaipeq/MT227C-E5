@@ -7,10 +7,11 @@
 \portada
 
 \section{Resumen del trabajo}
-\textbf{Herramienta y modelo.} Claude (Anthropic), modelo \emph{Claude Opus 5.5}, en claude.ai, en una sesión con
+\textbf{Herramienta y modelo.} Claude (Anthropic), modelo \emph{Claude Opus 5.5}, en claude.ai, en sesiones con
 ejecución de código: GNU Octave 8.4.0 con el kit del curso v1.1.1, Python 3 con NumPy, SciPy, SymPy y Matplotlib,
-y \LaTeX. El trabajo se hizo en varias sesiones entre el 8 y el 13 de noviembre de 2026. Desde el 13 de noviembre se
-continuó en otra cuenta de claude.ai (mismo modelo), a partir del proyecto completo y de un resumen escrito de su estado.
+y \LaTeX. El trabajo se hizo entre el 8 y el 16 de noviembre de 2026 en dos cuentas de claude.ai (mismo modelo): del 8
+al 13 en la primera; el 13 y el 15 en la segunda, a partir del proyecto completo y de un resumen escrito de su estado;
+y el 16 de nuevo en la primera, para revisar lo hecho en la segunda.
 La corrida oficial de \texttt{run\_all} es de MATLAB R2021a, en el equipo del grupo.
 
 \textbf{Qué se hizo con asistencia de IA.} Prácticamente todo el encargo:
@@ -21,7 +22,9 @@ La corrida oficial de \texttt{run\_all} es de MATLAB R2021a, en el equipo del gr
 \item código MATLAB/Octave de los incisos E5.1 a E5.5 y de los escenarios;
 \item verificación independiente en Python y figuras;
 \item búsqueda y comprobación de referencias;
-\item redacción de este informe, del informe técnico y del resumen en inglés.
+\item redacción de este informe, del informe técnico y del resumen en inglés;
+\item material para la defensa: banco de preguntas, guía de estudio (\texttt{defensa/Guia\_estudio\_E5.pdf}) y la
+herramienta \texttt{defensa/cambio\_parametro.m}.
 \end{itemize}
 
 \textbf{Qué hizo el grupo.}
@@ -43,8 +46,8 @@ banco de preguntas].
 errores que se detectaron con esas comprobaciones; todos están registrados abajo.
 
 \section{Prompts}
-Prompts íntegros de la conversación. El grupo debe adjuntar la exportación completa de la conversación en
-\texttt{ia/conversacion.md}, porque contiene además las respuestas.
+Prompts íntegros de las tareas principales. El grupo adjunta en \texttt{ia/} la exportación completa de las
+conversaciones (una por cuenta), que contienen además las respuestas.
 \subsection{Análisis de la guía}
 \begin{recuadro}[title={Prompt 1 (con la guía PDF, el kit en ZIP y las plantillas en RAR)}]
 Esto fue lo que envió el profesor, es nuestro laboratorio 3 y 4, quiero que me digas que se hace, y revise si hay
@@ -70,6 +73,24 @@ necesario para continuar o si necesitas mayor informacion o si hay algun error e
 \begin{recuadro}[title=Prompt 6]
 1) Lo envie para mi mismo por ahora, 2) Aplica las correcciones y dame todo el codigo necesario para yo copiarlo
 directamente a matlab
+\end{recuadro}
+\subsection{Continuación en la segunda cuenta (15 de noviembre de 2026)}
+\begin{recuadro}[title={Prompts del 15/11}]
+[completar: prompts de la sesión del 15/11 (corrección de la cita de \texttt{dean2020}, \texttt{cambio\_parametro.m} y
+guía de estudio)]
+\end{recuadro}
+\subsection{Revisión en la primera cuenta (16 de noviembre de 2026)}
+\begin{recuadro}[title={Prompt (16/11, 1), con acceso a la carpeta del grupo}]
+Okey ya avance buena parte del proyecto, quisiera que pudieras revisarlo exhaustivamente y me indiques el avance que
+hemos tenido y que es lo que nos falta para culminar el trabajo, ademas si tienes preguntas para saber el estado dle
+trabajo o preguntas adicionales para entender el trabajo me comunicas
+\end{recuadro}
+\begin{recuadro}[title={Prompt (16/11, 2)}]
+1) Aun no lo se, 2) Ya los invite a github y les mande lo que me dijo la otra cuenta que mande, aun no estoy seguro si
+han avanzado tendre que consultar, 3) Aun no lo corro, 4) Te los podria pasar en otra ocasion, por ahora avancemos y
+corrijamos lo que podamos hacer sin esa cuenta, 5) Muestrame el nuevo banco para poder estudiarlo y actualiza tambien
+el de esta cuenta, 6) Ve aplicando las correcciones y si necesitas que compile algun codigo este es el momento pero
+brindame el codigo completo
 \end{recuadro}
 
 \section{Forma de resolución}
@@ -142,7 +163,11 @@ MATLAB y Octave dan secuencias aleatorias distintas con la misma semilla: la cac
 27 & Entregables & Campo \texttt{grupo} de \texttt{results.json}; Anexo C del informe & Lectura de \texttt{results.json} y del PDF & \textbf{error} & \texttt{grupo} decía ``[integrantes]''; la línea de \texttt{bradtke1994} se cortaba en el margen y la verificación se borraba si se corría sin internet. Se corrigieron \texttt{run\_all.m} y \texttt{verificar\_referencias.py} \\
 28 & Refs. & Cita de \texttt{dean2020} como respaldo de la equivalencia cierta & Lectura del resumen del artículo (15/11) & \textbf{error} & El artículo propone Coarse-ID (diseño robusto al error del modelo) y muestra que los esquemas que ignoran esa incertidumbre pueden no estabilizar. Se reescribieron las dos frases que lo citan \\
 29 & Informe & Resumen de siete frases & Plantilla: ``respuesta en tres frases, con números'' & advertencia & Se condensó en tres frases con las mismas macros \\
-30 & Defensa & \texttt{defensa/cambio\_parametro.m}: herramienta para ejecutar en la defensa un cambio de $Q$, $R$, $T_s$, encoder o planta (no la usa \texttt{run\_all}) & Con la planta nominal reproduce el $L_0$ del kit (error $2.5\times10^{-12}$), y con $R_0\times10$ los valores del banco ($K_\alpha=71$, $T_{s,c}=25.66$~ms) & correcto & Probado en Octave; el grupo debe correrlo en MATLAB \\
+30 & Defensa & \texttt{defensa/cambio\_parametro.m}: herramienta para ejecutar en la defensa un cambio de $Q$, $R$, $T_s$, encoder o planta (no la usa \texttt{run\_all}) & Con la planta nominal reproduce el $L_0$ del kit (error $2.5\times10^{-12}$), y con $R_0\times10$ los valores del banco ($K_\alpha=71$, $T_{s,c}=25.66$~ms) & correcto & Probado en Octave y luego por el grupo en MATLAB (16/11): el caso base reproduce \texttt{results.json} (C1: $J=0.03279$) y $R_0\times10$ da lo mismo (salida en \texttt{defensa/salida\_cambio\_parametro\_MATLAB.txt}) \\
+31 & Revisión & Revisión, en la primera cuenta, de lo hecho en la segunda (16/11) & Historial de Git, \texttt{git diff} de \texttt{datos/} y recompilación & \textbf{error} & La corrida del 15/11 reproduce exactamente los datos del 11/11. El Anexo C del informe mostraba la descripción vieja de \texttt{dean2020}: el grupo volvió a correr \texttt{verificar\_referencias.py} con internet (16/11) y se recompiló \\
+32 & Entregables & Videos, resumen en inglés y este anexo & Comparación de archivos y lectura de los PDF & \textbf{error} & Los videos de \texttt{03\_Entregables} eran los del 12/11; la tabla del resumen se salía del margen; faltaban aquí las sesiones del 15 y 16/11. Corregidos \\
+33 & Defensa & Guía de estudio (28 páginas, segunda cuenta) & Contraste de sus cifras con \texttt{datos/*.json} (16/11) & correcto & -- \\
+34 & Defensa & Banco de preguntas (primera cuenta) & Contraste con las entradas 24, 25 y 28 & \textbf{error} & Seguía con ``20 semillas'' y con \texttt{dean2020} como respaldo de la equivalencia cierta; se actualizó el 16/11 \\
 \bottomrule
 \end{longtable}
 \end{center}

@@ -1,4 +1,4 @@
-Verificación de referencias contra Crossref (consulta: 2026-11-15)
+Verificación de referencias contra Crossref (consulta: 2026-11-16)
 ============================================================
 cazzolato2011 10.1155/2011/528341                  resuelve; metadatos coinciden
               respalda: ecuaciones de Euler-Lagrange del péndulo de Furuta
@@ -34,7 +34,7 @@ recht2019     10.1146/annurev-control-053018-023825 resuelve; metadatos coincide
               respalda: comparación con modelo frente a sin modelo en LQR
               respaldo: pendiente (lectura del grupo)
 dean2020      10.1007/s10208-019-09426-y           resuelve; metadatos coinciden
-              respalda: identificación + diseño (equivalencia cierta / Coarse-ID)
+              respalda: identificación por mínimos cuadrados + diseño robusto (Coarse-ID); cotas de muestras
               respaldo: pendiente (lectura del grupo)
 ------------------------------------------------------------
 Referencias sin DOI (registro estable):
