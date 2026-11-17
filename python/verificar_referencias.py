@@ -37,7 +37,7 @@ REFS = [
     ('vrabie2009', '10.1016/j.automatica.2008.08.017', 'Adaptive optimal control for continuous-time linear systems',
      'Vrabie', 2009, 'iteración de política sin modelo en tiempo continuo', False),
     ('kiumarsi2018', '10.1109/TNNLS.2017.2773458', 'Optimal and Autonomous Control Using Reinforcement Learning',
-     'Kiumarsi', 2018, 'panorama de RL para control óptimo', False),
+     'Kiumarsi', 2018, 'panorama de RL para control óptimo', True),
     ('recht2019', '10.1146/annurev-control-053018-023825', 'A Tour of Reinforcement Learning', 'Recht', 2019,
      'comparación con modelo frente a sin modelo en LQR', False),
     ('dean2020', '10.1007/s10208-019-09426-y', 'On the Sample Complexity of the Linear Quadratic Regulator', 'Dean', 2020,
