@@ -35,7 +35,7 @@ REFS = [
     ('lewis2009', '10.1109/MCAS.2009.933854', 'Reinforcement learning and adaptive dynamic programming for feedback control',
      'Lewis', 2009, 'Q-learning para LQR discreto (ADP)', False),
     ('vrabie2009', '10.1016/j.automatica.2008.08.017', 'Adaptive optimal control for continuous-time linear systems',
-     'Vrabie', 2009, 'iteración de política sin modelo en tiempo continuo', False),
+     'Vrabie', 2009, 'iteración de política sin modelo en tiempo continuo', True),
     ('kiumarsi2018', '10.1109/TNNLS.2017.2773458', 'Optimal and Autonomous Control Using Reinforcement Learning',
      'Kiumarsi', 2018, 'panorama de RL para control óptimo', True),
     ('recht2019', '10.1146/annurev-control-053018-023825', 'A Tour of Reinforcement Learning', 'Recht', 2019,
