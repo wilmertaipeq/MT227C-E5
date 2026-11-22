@@ -1,0 +1,63 @@
+\section*{Antes de empezar: el mapa}
+\addcontentsline{toc}{section}{Antes de empezar: el mapa}
+
+El encargo E5 pregunta tres cosas: \textbf{(1)} cuánto se pierde al implementar en una computadora un regulador óptimo
+pensado en tiempo continuo; \textbf{(2)} si un algoritmo que \emph{no conoce} el modelo puede aprender el mismo regulador
+a partir de datos, y \textbf{(3)} cuánto cuesta y qué riesgo tiene ese aprendizaje. Para entender las respuestas hace falta
+recorrer los temas de la Figura~\ref{fig:mapa}. Los cuatro primeros ya los conoces del curso; desde el bloque azul
+empiezan los temas que el proyecto usa con más profundidad, y los últimos (digital y aprendizaje) no están en el
+sílabo: aquí se explican desde cero, apoyándose en su versión continua.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+\node[tema=gray!12] (m) {1. Modelo en\\espacio de estados};
+\node[tema=gray!12,right=of m] (e) {2. Estabilidad\\y autovalores};
+\node[tema=gray!12,right=of e] (r) {3. Realimentación\\$u=-Kx$};
+\node[tema=gray!12,right=of r] (c) {4. Controlabilidad};
+\node[tema=azul!12,below=of c] (o) {5. Estimación\\(observador, Kalman)};
+\node[tema=azul!12,left=of o] (l) {6. Lyapunov:\\costo de una $K$};
+\node[tema=azul!12,left=of l] (q) {7. LQR continuo\\(Riccati)};
+\node[tema=verde!14,left=of q] (d) {8. Muestreo y\\discretización};
+\node[tema=verde!14,below=of d] (dq) {9. LQR discreto\\(DARE)};
+\node[tema=verde!14,right=of dq] (vl) {10. Costo muestreado\\exacto (Van Loan)};
+\node[tema=verde!14,right=of vl] (rt) {11. Retardo de\\una muestra};
+\node[tema=naranja!14,right=of rt] (h) {12. Iteración de\\política (Hewer)};
+\node[tema=naranja!14,below=of h] (ql) {13. Q-learning};
+\node[tema=naranja!14,left=of ql] (rd) {14. Datos reales:\\ruido y sesgo};
+\node[tema=naranja!14,left=of rd] (ex) {15. Costo y riesgo\\de explorar};
+\draw[flecha] (m)--(e); \draw[flecha] (e)--(r); \draw[flecha] (r)--(c); \draw[flecha] (c)--(o);
+\draw[flecha] (o)--(l); \draw[flecha] (l)--(q); \draw[flecha] (q)--(d); \draw[flecha] (d)--(dq);
+\draw[flecha] (dq)--(vl); \draw[flecha] (vl)--(rt); \draw[flecha] (rt)--(h); \draw[flecha] (h)--(ql);
+\draw[flecha] (ql)--(rd); \draw[flecha] (rd)--(ex);
+\end{tikzpicture}
+\caption{Orden de lectura. Gris: repaso (lo que ya dominas). Azul: teoría del curso que el proyecto usa a fondo.
+Verde: control digital. Naranja: aprendizaje a partir de datos.}\label{fig:mapa}
+\end{figure}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Capítulo de esta guía & Unidad del curso MT227B & Incisos del proyecto que lo usan \\
+\midrule
+1--2 Modelo, estabilidad & 1a Modelado en EE, 1b Linealización, 2a Respuesta temporal & Modelo propio (Taipe) \\
+3--4 Realimentación, controlabilidad & 2b Controlabilidad y observabilidad, 3a Controladores de estado & E5.1 (controlabilidad bajo muestreo) \\
+5 Estimación & 3b Observadores, 4d Kalman y LQG & Escenarios, E5.4 (velocidades estimadas) \\
+6--7 Lyapunov, LQR & 4a Lyapunov, 4b Índices J y LQR & Todos: el diseño base $K_0$ y el criterio de costo \\
+8--11 Digital y retardo & No está en el sílabo (se explica aquí) & E5.1 y E5.2 \\
+12--15 Aprendizaje & No está en el sílabo (se explica aquí) & E5.3, E5.4 y E5.5 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Convenciones.} Vectores en minúscula ($x$, $u$), matrices en mayúscula ($A$, $K$). La transpuesta es $x\T$.
+En el curso el estimado se escribe $\tilde{x}$; en el proyecto (y aquí) se escribe $\xh$. Una matriz $P$ es
+\emph{definida positiva} ($P\succ0$) si $x\T Px>0$ para todo $x\neq0$: piensa en ella como una ``medida de tamaño''
+del vector $x$, como $x^2$ pero en varias dimensiones.
+
+Cada capítulo tiene recuadros: \textcolor{azul}{\textbf{Idea en una frase}} (lo que debes poder decir de memoria),
+\textcolor{verde!70!black}{\textbf{Qué significa físicamente}}, \textcolor{naranja}{\textbf{Error común}},
+\textbf{En el proyecto} (dónde aparece en nuestro trabajo) y \textcolor{yellow!50!black}{\textbf{Pregunta típica de defensa}}.
+
+\newpage
+\part*{Parte I --- La teoría, desde cero}
+\addcontentsline{toc}{part}{Parte I --- La teoría, desde cero}

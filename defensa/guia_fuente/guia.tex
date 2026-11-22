@@ -1,0 +1,110 @@
+\documentclass[11pt,a4paper]{article}
+\IfFileExists{spanish.ldf}{\usepackage[spanish,es-noshorthands,es-tabla]{babel}}{\usepackage{babel}\babelprovide[import,main]{spanish}}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds,decorations.pathmorphing}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\graphicspath{{fig/}{../../figuras/}}
+
+\definecolor{azul}{HTML}{2a78d6}
+\definecolor{naranja}{HTML}{eb6834}
+\definecolor{verde}{HTML}{1baf7a}
+\definecolor{gris}{HTML}{52514e}
+\definecolor{fondo}{HTML}{f4f6fa}
+
+\newtcolorbox{idea}{colback=azul!6,colframe=azul,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\small,title={Idea en una frase}}
+\newtcolorbox{fisica}{colback=verde!7,colframe=verde!80!black,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\small,title={Qué significa físicamente}}
+\newtcolorbox{ojo}{colback=naranja!7,colframe=naranja,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\small,title={Error común}}
+\newtcolorbox{proyecto}{colback=gray!6,colframe=gris,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\small,title={En el proyecto}}
+\newtcolorbox{formula}[1][]{colback=white,colframe=azul!70!black,boxrule=0.8pt,arc=2pt,left=6pt,right=6pt,top=2pt,bottom=4pt,
+  fonttitle=\bfseries\small,title={#1}}
+\newtcolorbox{defensa}{colback=yellow!8,colframe=yellow!60!black,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\small,title={Pregunta típica de defensa}}
+
+\tikzset{
+  bloque/.style={draw,thick,rounded corners=2pt,minimum height=9mm,minimum width=16mm,align=center,fill=white,font=\small},
+  suma/.style={draw,thick,circle,minimum size=5mm,inner sep=0pt},
+  flecha/.style={-{Latex[length=2.2mm]},thick},
+  nota/.style={font=\scriptsize,text=gris,align=center},
+  tema/.style={draw,thick,rounded corners=3pt,align=center,font=\scriptsize,minimum width=24mm,minimum height=8mm,fill=#1},
+}
+
+\titleformat{\section}{\Large\bfseries\color{azul!70!black}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small Guía de estudio --- MT227C, encargo E5}\rhead{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\xh}{\hat{x}}
+\newcommand{\T}{^{\!\top}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\bfseries\color{azul!70!black} Guía de estudio\par}
+\vspace{0.4cm}
+{\Large Del espacio de estados al regulador aprendido de datos\par}
+\vspace{0.3cm}
+{\large Lo que hay que entender para el encargo E5 de MT227C\\(control óptimo digital del péndulo de Furuta)\par}
+\vspace{1.2cm}
+\begin{tikzpicture}[scale=1.15]
+  \fill[gray!25] (-1.6,-0.3) rectangle (1.6,0);
+  \draw[thick] (-1.6,-0.3) rectangle (1.6,0);
+  \fill[gray!60] (-0.35,0) rectangle (0.35,0.8);
+  \draw[thick] (-0.35,0) rectangle (0.35,0.8);
+  \draw[line width=3pt,azul] (0,0.9) -- (1.6,1.25);
+  \fill[black] (0,0.9) circle (2.2pt);
+  \draw[line width=3pt,naranja] (1.6,1.25) -- (1.95,2.6);
+  \fill[black] (1.6,1.25) circle (2pt);
+  \draw[densely dashed,gris] (1.6,1.25) -- (1.6,2.7);
+  \draw[-{Latex},gris] (1.6,2.2) arc (90:75:0.95);
+  \node[font=\small] at (1.95,2.85) {$\alpha$};
+  \draw[-{Latex},gris] (-0.6,1.05) arc (160:20:0.62 and 0.25);
+  \node[font=\small] at (0,1.5) {$\theta$};
+\end{tikzpicture}
+\vfill
+{\large Preparada para el grupo: Taipe, Pacheco, Rojas y Zárate\par}
+\vspace{0.2cm}
+{\small 15 de noviembre de 2026 \quad·\quad redactada con asistencia de IA (Claude) a partir del repositorio del proyecto\par}
+\vspace{0.6cm}
+\begin{minipage}{0.85\textwidth}\small
+\textbf{Cómo leerla.} La Parte~I explica la teoría desde cero y en orden: cada capítulo usa el anterior. La Parte~II
+toma esa teoría y la conecta, inciso por inciso, con lo que hicimos en el proyecto. Si tu subsección es E5.3, igual
+lee la Parte~I completa: el Q-learning se entiende solo si antes se entienden Lyapunov y el LQR discreto.
+\end{minipage}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\input{parte0}
+\input{parte1a}
+\input{parte1b}
+\input{parte1c}
+\input{parte2}
+\input{apendice}
+
+\end{document}

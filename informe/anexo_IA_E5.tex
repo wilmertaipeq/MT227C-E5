@@ -9,9 +9,9 @@
 \section{Resumen del trabajo}
 \textbf{Herramienta y modelo.} Claude (Anthropic), modelo \emph{Claude Opus 5.5}, en claude.ai, en sesiones con
 ejecución de código: GNU Octave 8.4.0 con el kit del curso v1.1.1, Python 3 con NumPy, SciPy, SymPy y Matplotlib,
-y \LaTeX. El trabajo se hizo entre el 8 y el 16 de noviembre de 2026 en dos cuentas de claude.ai (mismo modelo): del 8
+y \LaTeX. El trabajo se hizo entre el 8 y el 22 de noviembre de 2026 en dos cuentas de claude.ai (mismo modelo): del 8
 al 13 en la primera; el 13 y el 15 en la segunda, a partir del proyecto completo y de un resumen escrito de su estado;
-y el 16 de nuevo en la primera, para revisar lo hecho en la segunda.
+el 16 de nuevo en la primera, para revisar lo hecho en la segunda; y el 22 en la segunda, para pasar su material al repositorio.
 La corrida oficial de \texttt{run\_all} es de MATLAB R2021a, en el equipo del grupo.
 
 \textbf{Qué se hizo con asistencia de IA.} Prácticamente todo el encargo:
@@ -74,10 +74,49 @@ necesario para continuar o si necesitas mayor informacion o si hay algun error e
 1) Lo envie para mi mismo por ahora, 2) Aplica las correcciones y dame todo el codigo necesario para yo copiarlo
 directamente a matlab
 \end{recuadro}
-\subsection{Continuación en la segunda cuenta (15 de noviembre de 2026)}
-\begin{recuadro}[title={Prompts del 15/11}]
-[completar: prompts de la sesión del 15/11 (corrección de la cita de \texttt{dean2020}, \texttt{cambio\_parametro.m} y
-guía de estudio)]
+\subsection{Continuación en la segunda cuenta (14 al 22 de noviembre de 2026)}
+La corrección de la cita de \texttt{dean2020} y el resumen en tres frases se hicieron a partir del prompt de las 07:59; \texttt{cambio\_parametro.m}, del de las 08:05; la guía de estudio, del de las 08:26. El registro completo de esta sesión está en \texttt{ia/sesion\_segunda\_cuenta\_13-22nov.md}.
+\begin{recuadro}[title={Prompt (14/11, 21:50)}]
+Puedes mañana 6 am brindarme un recordatorio para continuar con este proyecto
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 07:14)}]
+Buen dia señor claude, disculpe la demora acabo de despertarme, mientras enciendo mi laptop quisiera que vayas planeando las actividades del dia, espero podamos avanzar una buena parte del trabajo
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 07:26, con la captura del reenvío)}]
+Okey ya le reenvie el correo al docente, que hay que hacer ahora o necesitas una captura mas clara
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 07:30)}]
+Okey ya acabe de compilar el codigo podrias verificarlo y de ser todo correcto brindame el codigo completo que me mencionas
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 07:33)}]
+Todavia no tengo una fecha como tal para la defensa, considera que mañana lunes empezamos la semana 13 y la entrega posiblemente sea para la semana 14 el martes
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 07:47, con la captura de GitHub)}]
+Okey ya invite a mis compañeros, respecto al commit que me mencionas ya he corrido los ultimos codigos que me has brindado o a que te refieres
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 07:59)}]
+Okey ya les envie el mensaje y un pdf del banco que me brindaste, continuemos entonces
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 08:03)}]
+Okey entonces eso significa que no queda mas por avanzar ademas de que lea mi parte o hay algo mas que podamos avanzar respecto a la simulacion o algo que corregir
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 08:05)}]
+Okey ve avanzando el 1, pero considero que como todavia no hemos culminado del todo esta parte entonces seria mejor esperar para enviar las conversaciones
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 08:14)}]
+Okey ya corri el codigo que me brindaste, podrias verificar que todo haya salido bien
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 08:17)}]
+Okey yo no veo ningun error y el error que mencionas se mantiene dentro del rango, verificalo: [salida de MATLAB de cambio\_parametro('R0', 0.1) y cambio\_parametro('N', 512)]
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 08:20)}]
+Okey pareciera que todo bien, podrias verificarlo: [salida de MATLAB de cambio\_parametro sin cambios]
+\end{recuadro}
+\begin{recuadro}[title={Prompt (15/11, 08:26)}]
+Ocurre que tanto yo como mis compañeros no tenemos un nivel muy alto en el curso, para que te hagas una idea yo entendi muy bien el tema de pasar de las EDO a espacio de estados, linealizacion y demas, entiendo un poco de realimentacion pero despues de ello ya no entendi mucho del curso, quisiera que me pudieras brindar una guía de estudio con todo lo que voy a necesitar desde el inicio del curso hasta donde este proyecto me demande para poder entender adecuadamente lo que estamos realizando, las formulas empleadas y el porque de cada cosa, quisiera de preferencia que en un pdf puedas primero explicarme desde cero y en orden todos los temas que voy a necesitar y luego este presente una seccion como ``Aplicado al proyecto'', donde se explique como toda esta teoria se esta aplicando al trabajo que estamos realizando. Asegurate que esta guia sea no muy dificil de entender para mi y mis compañeros que tenemos cierta base pero no dominio del curso y de preferencia que incluya tambien imagenes o diagramas de bloques entre otros elementos visuales que nos ayuden a entender cada formula o concepto y no nos quedemos solamente en la formula sino podamos entenderla en su totalidad tanto matematica como fisicamente
+\end{recuadro}
+\begin{recuadro}[title={Prompt (16/11 y 22/11 (el mismo pedido se envió dos veces))}]
+Puedes añadir todo lo relacionado al proyecto incluyendo los archivos de este chat y el avance que se ha tenido en la carpeta del proyecto, empezare a avanzar en otra cuenta de claude y necesito que tenga el contexto completo
 \end{recuadro}
 \subsection{Revisión en la primera cuenta (16 de noviembre de 2026)}
 \begin{recuadro}[title={Prompt (16/11, 1), con acceso a la carpeta del grupo}]
@@ -168,6 +207,7 @@ MATLAB y Octave dan secuencias aleatorias distintas con la misma semilla: la cac
 32 & Entregables & Videos, resumen en inglés y este anexo & Comparación de archivos y lectura de los PDF & \textbf{error} & Los videos de \texttt{03\_Entregables} eran los del 12/11; la tabla del resumen se salía del margen; faltaban aquí las sesiones del 15 y 16/11. Corregidos \\
 33 & Defensa & Guía de estudio (28 páginas, segunda cuenta) & Contraste de sus cifras con \texttt{datos/*.json} (16/11) & correcto & -- \\
 34 & Defensa & Banco de preguntas (primera cuenta) & Contraste con las entradas 24, 25 y 28 & \textbf{error} & Seguía con ``20 semillas'' y con \texttt{dean2020} como respaldo de la equivalencia cierta; se actualizó el 16/11 \\
+35 & Contexto & Material de la segunda cuenta pasado al repositorio (22/11): banco en Markdown, fuentes de la guía, scripts de verificación y registro de la sesión & Comparación con la carpeta del 16/11 (sin sobrescribir lo hecho en la primera cuenta) & correcto & Se completaron aquí los prompts del 14 al 22/11 \\
 \bottomrule
 \end{longtable}
 \end{center}

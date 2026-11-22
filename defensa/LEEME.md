@@ -8,8 +8,12 @@ desde su cuenta:
 - Segunda cuenta (versión del 15/11/2026): https://claude.ai/artifact/81wj6D9EiTHFgQDfwyrDJm
 
 Para que todos puedan estudiarlo, conviene exportar las dos a PDF y guardarlas aquí, en `defensa/`.
+El banco de la segunda cuenta ya está exportado aquí como `banco_preguntas_defensa.md` (22/11). Falta exportar el de
+la cuenta principal.
 
 Guía de estudio completa (teoría desde cero y aplicación inciso por inciso): `Guia_estudio_E5.pdf`.
+Sus fuentes LaTeX y el script de las figuras están en `guia_fuente/`. Los scripts de SciPy que dan las cifras de
+predicción del banco están en `verificaciones_python/`.
 
 Cada integrante escribe aquí sus propias notas de estudio en `<apellido>.md` y las sube con su cuenta de Git.
 

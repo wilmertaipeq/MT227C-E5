@@ -1,0 +1,207 @@
+% =====================================================================
+\section{Iteración de política (Hewer): resolver la DARE paso a paso}\label{sec:hewer}
+
+\begin{idea}
+En vez de resolver la DARE de golpe, se parte de una ganancia que estabiliza ($K_0$) y se repiten dos pasos:
+\emph{evaluar} cuánto cuesta la ganancia actual (Lyapunov) y \emph{mejorarla} (la mejor respuesta a esa lista de precios).
+Cada vuelta es mejor que la anterior y converge muy rápido a la óptima.
+\end{idea}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[node distance=10mm]
+\node[bloque,minimum width=40mm] (ev) {\textbf{1. Evaluar} $K_j$\\$P_j=A_{cl}\T P_jA_{cl}+W(K_j)$\\{\scriptsize (Lyapunov discreto: usa $A_d,B_d$)}};
+\node[bloque,minimum width=40mm,right=22mm of ev] (me) {\textbf{2. Mejorar}\\$K_{j+1}=(R_d+B_d\T P_jB_d)^{-1}(B_d\T P_jA_d+N_d\T)$};
+\node[bloque,left=12mm of ev,fill=gray!8] (k0) {$K_0$\\estabilizante};
+\draw[flecha] (k0)--(ev);
+\draw[flecha] (ev.north) to[bend left=30] node[above,font=\small]{lista de precios $P_j$} (me.north);
+\draw[flecha] (me.south) to[bend left=30] node[below,font=\small]{nueva ganancia $K_{j+1}$} (ev.south);
+\end{tikzpicture}
+\caption{Iteración de política. Si $K_j$ estabiliza, $K_{j+1}$ también, y cuesta menos o igual.}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.62\textwidth]{g08_hewer}
+\caption{Error relativo de $K_j$ frente a la solución de la DARE en nuestro péndulo, partiendo de $K_0$. El exponente
+casi se duplica en cada iteración: $10^{-2}\to10^{-3}\to10^{-6}\to10^{-12}$. Eso es convergencia cuadrática, la del
+método de Newton.}
+\end{figure}
+
+\begin{fisica}
+Es como mejorar una ruta: con el mapa de tiempos de la ruta actual (evaluar), en cada esquina eliges el mejor giro
+suponiendo que después sigues la ruta vieja (mejorar). La ruta nueva nunca es peor. Hewer (1971) demostró que esto es el
+método de Newton aplicado a la DARE; Kleinman (1968) hizo lo mismo en tiempo continuo.
+\end{fisica}
+
+\begin{ojo}
+El paso 1 \textbf{necesita el modelo} ($A_d$, $B_d$). El Q-learning del capítulo siguiente hace exactamente la misma
+iteración, pero reemplaza ese paso por una regresión con datos medidos.
+\end{ojo}
+
+% =====================================================================
+\section{Q-learning: la misma iteración, pero sin conocer el modelo}\label{sec:ql}
+
+\begin{idea}
+La función $Q$ de una ganancia $K$ dice cuánto cuesta aplicar ahora una entrada cualquiera $u$ desde el estado $x$ y
+después seguir con $K$. Para un sistema lineal con costo cuadrático es una forma cuadrática $z\T Hz$ con $z=[x;u]$.
+Su matriz $H$ se puede \textbf{estimar con datos} (mínimos cuadrados), y con $H$ se mejora la ganancia sin usar nunca
+$A_d$ ni $B_d$.
+\end{idea}
+
+\subsection*{La función $Q$ y por qué es cuadrática}
+\[
+Q_K(x,u)=\underbrace{z\T W_dz}_{\text{costo de esta muestra}}+\underbrace{x_+\T P_Kx_+}_{\text{costo futuro con }K},\qquad
+x_+=A_dx+B_du=[A_d\;B_d]\,z
+\]
+\[
+\Longrightarrow\quad Q_K(x,u)=z\T\underbrace{\left(W_d+[A_d\;B_d]\T P_K[A_d\;B_d]\right)}_{H}z .
+\]
+$H$ es simétrica de $5\times5$ (4 estados + 1 entrada). Sus elementos distintos son $5\cdot6/2=\mathbf{15}$: esos son
+los 15 parámetros a aprender ($p=15$).
+
+\subsection*{Mejorar la ganancia con $H$}
+Separando $H$ en bloques $\left[\begin{smallmatrix}H_{xx}&H_{xu}\\H_{ux}&H_{uu}\end{smallmatrix}\right]$, el $u$ que minimiza $Q_K(x,u)$ se
+obtiene derivando e igualando a cero: $u=-H_{uu}^{-1}H_{ux}\,x$. Por tanto
+\[
+\boxed{K_{j+1}=H_{uu}^{-1}H_{ux}}
+\]
+Si se reemplaza la definición de $H$, sale exactamente la fórmula de Hewer. Pero aquí \emph{no aparecen $A_d$ ni $B_d$}:
+basta con conocer $H$.
+
+\subsection*{Estimar $H$ con datos: la ecuación de Bellman como regresión}
+La ecuación de Bellman dice: el costo de aplicar $u_k$ en $x_k$ es lo que se paga ahora más lo que cuesta seguir con $K$
+desde donde se llega. Con $\bar z_{k+1}=[x_{k+1};\,-Kx_{k+1}]$ (``a partir de ahí sigo con $K$''):
+\[
+z_k\T Hz_k=c_k+\bar z_{k+1}\T H\bar z_{k+1},\qquad c_k=z_k\T W_dz_k .
+\]
+Una forma cuadrática $z\T Hz$ es lineal en los parámetros: $z\T Hz=\phi(z)\T\theta$, donde $\phi(z)$ son los 15 productos
+$z_iz_j$ ($i\le j$) y $\theta$ los 15 números de $H$. Cada muestra medida $(x_k,u_k,x_{k+1})$ da una ecuación lineal:
+\[
+\big[\phi(z_k)-\phi(\bar z_{k+1})\big]\T\theta=c_k .
+\]
+Con al menos 15 muestras, $\theta$ sale por mínimos cuadrados. Todo lo que se usa son datos: $x_k$, $u_k$, $x_{k+1}$ y el
+costo $c_k$.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[node distance=7mm]
+\node[bloque] (pl) {Planta\\(desconocida)};
+\node[bloque,right=12mm of pl] (dat) {Datos\\$(x_k,u_k,x_{k+1},c_k)$};
+\node[bloque,right=12mm of dat] (ls) {Mínimos cuadrados\\$\Rightarrow\theta\Rightarrow H$};
+\node[bloque,below=10mm of ls] (mej) {$K_{j+1}=H_{uu}^{-1}H_{ux}$};
+\node[bloque,below=10mm of pl] (ctl) {$u_k=-K_jx_k+e_k$\\{\scriptsize $e_k$: exploración}};
+\draw[flecha] (pl)--(dat); \draw[flecha] (dat)--(ls); \draw[flecha] (ls)--(mej);
+\draw[flecha] (mej)--node[below,font=\small]{nueva $K$}(ctl); \draw[flecha] (ctl)--(pl);
+\end{tikzpicture}
+\caption{Q-learning por iteración de política (Bradtke, Ydstie y Barto, 1994).}
+\end{figure}
+
+\begin{ojo}
+\textbf{Sin exploración no se aprende.} Si siempre se aplica $u_k=-Kx_k$, entonces $u$ es una combinación fija de $x$ y
+el vector $z$ vive en un subespacio de dimensión 4: los 15 productos $z_iz_j$ solo tienen $4\cdot5/2=10$ combinaciones
+independientes. Faltan ecuaciones. Por eso se suma un ruido de exploración $e_k$ a la entrada: \emph{excitación
+persistente}. En el proyecto, sin exploración el rango de los regresores es 10 y el aprendizaje falla.
+\end{ojo}
+
+\begin{fisica}
+Para saber qué pasaría si giraras el volante distinto, alguna vez tienes que girarlo distinto. Si siempre manejas igual,
+los datos no te enseñan nada sobre las alternativas. La exploración es ese ``girar distinto a propósito''.
+\end{fisica}
+
+\begin{proyecto}
+Sin ruido, el Q-learning reproduce \emph{exactamente} la iteración de Hewer: con 15 muestras por iteración llega al error
+$<10^{-6}$ en 3 iteraciones, es decir, \textbf{45 muestras} (90~ms de datos). Con 14 muestras por iteración no puede (14
+ecuaciones para 15 incógnitas). Con una muestra de retardo, $z$ tiene 6 componentes y $p=6\cdot7/2=21$.
+\end{proyecto}
+
+% =====================================================================
+\section{Datos reales: ruido, cuantización y sesgo}\label{sec:reales}
+
+\begin{idea}
+Con datos reales, la regresión del Q-learning tiene ruido \emph{en los regresores} (en el lado derecho, no solo en el
+izquierdo). Eso hace que los mínimos cuadrados ordinarios den una respuesta \textbf{sesgada}, que no mejora con más
+datos. Las variables instrumentales corrigen buena parte de ese sesgo; identificar el modelo y resolver la DARE es aún
+más robusto.
+\end{idea}
+
+\subsection*{De dónde viene el ruido}
+\begin{itemize}
+\item \textbf{Ruido de proceso}: pares aleatorios sobre el brazo. $x_{k+1}$ no es exactamente $A_dx_k+B_du_k$.
+\item \textbf{Cuantización}: el encoder de 2048 cuentas/vuelta solo mide múltiplos de $q=2\pi/2048\approx0.003$~rad. El error
+es como un ruido uniforme de varianza $q^2/12$ (Figura~\ref{fig:cuant}).
+\item \textbf{Estimación}: las velocidades vienen del filtro de Kalman, que tiene memoria; su error de hoy está correlacionado
+con el de ayer.
+\end{itemize}
+\begin{figure}[h]\centering
+\includegraphics[width=0.72\textwidth]{g09_cuantizacion}
+\caption{Cuantización: el sensor redondea el ángulo a escalones de $q$ (aquí exagerado).}\label{fig:cuant}
+\end{figure}
+
+\subsection*{Errores en las variables: por qué los mínimos cuadrados se sesgan}
+Los mínimos cuadrados asumen que el ruido está solo en lo que se predice ($y$), no en lo que se usa para predecir ($x$).
+Si $x$ también tiene ruido, la recta sale más plana de lo que es: el ruido en $x$ ``estira'' los datos horizontalmente y
+la pendiente estimada se atenúa. En el Q-learning, el regresor contiene $\phi(\bar z_{k+1})$, que usa $x_{k+1}$: el mismo
+ruido que entra a la ecuación aparece en el regresor.
+\begin{figure}[h]\centering
+\includegraphics[width=0.6\textwidth]{g10_eiv}
+\caption{Ejemplo sintético: con $x$ medido con ruido, mínimos cuadrados subestima la pendiente; las variables
+instrumentales la recuperan.}
+\end{figure}
+
+\begin{formula}[Variables instrumentales (LSTD, Bradtke y Barto 1996)]
+Se multiplica cada ecuación por un \emph{instrumento} correlacionado con el regresor pero no con el ruido. En el proyecto,
+el instrumento es $\phi(z_k)$ (lo que se conocía \emph{antes} del ruido del paso $k$):
+\[
+\hat\theta_{\text{IV}}=\Big(\sum_k\phi(z_k)\big[\phi(z_k)-\phi(\bar z_{k+1})\big]\T\Big)^{-1}\sum_k\phi(z_k)\,c_k .
+\]
+\end{formula}
+Si el único ruido es el de proceso, el estimador es \emph{consistente}: el sesgo tiende a cero con muchos datos. Con la cuantización y el filtro, no del todo: el filtro hace que
+el error de $\xh_k$ también esté correlacionado con el instrumento.
+
+\subsection*{La alternativa con modelo: identificar y resolver la DARE}
+En vez de aprender $H$ (15 números cuadráticos), se estiman directamente $A_d$ y $B_d$ (20 números) con una regresión lineal
+$x_{k+1}\approx A_dx_k+B_du_k$, y se resuelve la DARE con ese modelo como si fuera el verdadero (\emph{equivalencia
+cierta}). La regresión es lineal en los datos, no cuadrática, por lo que el ruido pesa mucho menos.
+
+\begin{proyecto}
+En E5.4: los mínimos cuadrados ordinarios fallan por completo (error de $K$ de 113.7\,\%); con variables instrumentales,
+11.9\,\%; identificando y resolviendo la DARE, 3.8\,\%. Coincide con la literatura (Recht, 2019): en el LQR, los
+métodos con modelo suelen necesitar menos datos que los métodos sin modelo.
+\end{proyecto}
+
+% =====================================================================
+\section{El precio de aprender: costo y riesgo de la exploración}\label{sec:explora}
+
+\begin{idea}
+Explorar significa empujar el sistema a propósito con ruido. Eso cuesta (el costo $J$ sube) y tiene riesgo (si se aplica
+una ganancia mal aprendida, el sistema puede salirse de sus límites).
+\end{idea}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{g11_exploracion}
+\caption{Exploración de $\sigma=2$~V sobre el péndulo controlado: la entrada es muy ruidosa, pero el péndulo apenas se mueve.}
+\end{figure}
+
+\begin{formula}[Costo esperado de explorar $N$ muestras con ganancia fija $K$]
+\[
+\mathbb E[\Delta J]=N\sigma^2\left(\underbrace{R_d}_{\text{pago inmediato}}+\underbrace{B_d\T P_KB_d}_{\text{costo futuro de la perturbación}}\right)
+\]
+\end{formula}
+\textbf{De dónde sale.} Cada empujón $e_k$ (media cero, varianza $\sigma^2$) se paga dos veces: ahora, como esfuerzo
+($R_de_k^2$), y después, porque desvía el estado en $B_de_k$ y el controlador tiene que corregirlo. Según la lista de
+precios de $K$, eso cuesta $(B_de_k)\T P_K(B_de_k)$. Los términos cruzados promedian cero porque $e_k$ es independiente del
+estado. Sumando $N$ empujones sale la fórmula.
+
+\begin{fisica}
+El costo crece con $\sigma^2$: duplicar la exploración cuadruplica el costo. Pero menos exploración significa datos menos
+informativos y más sesgo (capítulo anterior). Es un compromiso.
+\end{fisica}
+
+\textbf{Riesgo.} Mientras la ganancia está fija y es estabilizante, la exploración es segura. El peligro aparece al
+\emph{desplegar en línea} cada ganancia aprendida antes de comprobarla: si el aprendizaje produjo una $K$ mala (por el
+sesgo), se aplica a la planta real. El protocolo seguro es explorar con una ganancia fija, aprender fuera de línea y
+desplegar solo después de verificar, por ejemplo, que el lazo con el modelo identificado es estable.
+
+\begin{proyecto}
+En E5.5: con $\sigma=2$~V durante 5~s, la fórmula predice $\Delta J=0.2260$ y la simulación da $0.2243$ (0.7\,\% de
+diferencia), sin violaciones de los límites. En cambio, desplegar en línea cada ganancia aprendida (Q-IV, 500 muestras
+por iteración) violó $|\theta|\le\pi/2$ en 8 de 10 corridas.
+\end{proyecto}

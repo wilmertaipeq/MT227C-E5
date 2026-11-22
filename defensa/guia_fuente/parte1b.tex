@@ -1,0 +1,197 @@
+% =====================================================================
+\section{Del mundo continuo al digital: muestreo y discretización}\label{sec:digital}
+
+\begin{idea}
+Una computadora no ve el sistema todo el tiempo: cada $T_s$ segundos lee los sensores, calcula $u$ y la deja
+\emph{constante} hasta la siguiente lectura (retenedor de orden cero, ZOH). Visto solo en los instantes de muestreo, el
+sistema continuo es exactamente un sistema discreto $x_{k+1}=A_dx_k+B_du_k$.
+\end{idea}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.75\textwidth]{g04_zoh}
+\caption{Retenedor de orden cero: la entrada aplicada es una escalera. Entre muestras el controlador ``no mira''.}
+\end{figure}
+
+\subsection*{Discretización exacta}
+Tomemos la solución del capítulo~1 entre $t_k=kT_s$ y $t_{k+1}$, con $u(\tau)=u_k$ constante:
+\[
+x_{k+1}=e^{AT_s}x_k+\left(\int_0^{T_s}e^{As}\,ds\right)B\,u_k
+\qquad\Longrightarrow\qquad
+\boxed{A_d=e^{AT_s},\qquad B_d=\int_0^{T_s}e^{As}\,ds\;B}
+\]
+No es una aproximación: si la entrada es realmente constante entre muestras, la fórmula da el estado exacto en cada
+instante de muestreo. (Lo que \emph{sí} se pierde es lo que pasa entre muestras: lo recuperaremos en el capítulo~\ref{sec:vanloan}.)
+
+\begin{formula}[Truco práctico: una sola exponencial]
+\[
+\exp\!\left(\begin{bmatrix}A & B\\0&0\end{bmatrix}T_s\right)=\begin{bmatrix}A_d & B_d\\0 & I\end{bmatrix}
+\]
+\end{formula}
+\textbf{Por qué.} Pensemos en $u$ como un estado más que no cambia ($\dot u=0$, eso es el ZOH). El sistema aumentado
+$\tfrac{d}{dt}[x;u]=\left[\begin{smallmatrix}A&B\\0&0\end{smallmatrix}\right][x;u]$ se propaga con la exponencial de esa matriz, y sus
+bloques son $A_d$ y $B_d$.
+
+\subsection*{Estabilidad en tiempo discreto: el círculo unitario}
+En discreto, un modo evoluciona como $z^k$, con $z$ autovalor de $A_d$. Decae si $|z|<1$. Como $A_d=e^{AT_s}$, cada
+autovalor continuo $\lambda$ se convierte en $z=e^{\lambda T_s}$: el semiplano izquierdo ($\mathrm{Re}\,\lambda<0$) cae
+dentro del círculo unitario.
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\textwidth]{g05_s_a_z}
+\caption{Autovalores del péndulo llevados al plano $z$. Con $T_s=2$~ms están todos muy cerca de $z=1$ (el péndulo
+inestable en $z=1.020$); con $T_s=40$~ms se separan (el inestable en $z=1.49$).}
+\end{figure}
+
+\begin{fisica}
+Con muestreo rápido, entre una muestra y otra casi nada cambia: $A_d\approx I$ y $B_d\approx BT_s$ (muy pequeño). Por eso
+los autovalores se amontonan en $z=1$ y el margen PBH se hace pequeño cuando $T_s\to0$: no es que se pierda el control,
+es que en $2$~ms la entrada mueve muy poco el estado.
+\end{fisica}
+
+\subsection*{¿Puede el muestreo destruir la controlabilidad?}
+Sí, en un caso muy concreto (teorema de Kalman--Ho--Narendra): si dos autovalores distintos $\lambda_i,\lambda_j$
+cumplen $e^{\lambda_iT_s}=e^{\lambda_jT_s}$, es decir, $\lambda_i-\lambda_j=j\,2\pi k/T_s$. Eso solo puede pasar con
+autovalores \emph{complejos} (oscilaciones). Ejemplo: un oscilador $\ddot y=-\omega^2y+u$, con $\lambda=\pm j\omega$,
+muestreado con $T_s=\pi/\omega$ (dos muestras por periodo). Las dos exponenciales valen $e^{\pm j\pi}=-1$: el sistema
+discreto ve los dos modos como uno solo y pierde rango. Físicamente: si fotografías un péndulo justo cada medio periodo,
+siempre lo ves en los extremos y no puedes distinguir su fase.
+
+\begin{proyecto}
+Los cuatro autovalores del péndulo son \textbf{reales}, así que ningún $T_s$ puede cumplir la condición: E5.1 demuestra que
+la controlabilidad nunca se pierde y lo confirma numéricamente; el contraejemplo del oscilador muestra el caso en que sí
+se pierde (Figura~\ref{fig:p_ctrb}).
+\end{proyecto}
+
+% =====================================================================
+\section{El LQR en tiempo discreto: la ecuación de Riccati discreta (DARE)}\label{sec:dare}
+
+\begin{idea}
+Es el mismo problema del LQR, pero con sumas en lugar de integrales. La respuesta sale de una ecuación de Riccati
+discreta (DARE) y tiene la misma estructura: una $P$ que es lista de precios y una $K$ que la minimiza.
+\end{idea}
+
+\begin{formula}[LQR discreto con término cruzado]
+\[
+J=\sum_{k=0}^{\infty}\Big(x_k\T Q_dx_k+2x_k\T N_du_k+u_k\T R_du_k\Big),\qquad x_{k+1}=A_dx_k+B_du_k
+\]
+\[
+P=A_d\T PA_d-(A_d\T PB_d+N_d)(R_d+B_d\T PB_d)^{-1}(B_d\T PA_d+N_d\T)+Q_d
+\]
+\[
+K=(R_d+B_d\T PB_d)^{-1}(B_d\T PA_d+N_d\T),\qquad u_k=-Kx_k,\qquad J^\ast=x_0\T Px_0
+\]
+\end{formula}
+
+El término cruzado $N_d$ (que en el LQR continuo no aparece) se explica en el capítulo siguiente. Si $N_d=0$, las fórmulas
+son las de los libros. Compáralas con las continuas:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& Continuo (curso) & Discreto (proyecto)\\
+\midrule
+Costo & $\int (x\T Qx+u\T Ru)\,dt$ & $\sum (x_k\T Q_dx_k+2x_k\T N_du_k+u_k\T R_du_k)$\\
+Costo de una $K$ (Lyapunov) & $A_{cl}\T P+PA_{cl}=-W$ & $P=A_{cl}\T PA_{cl}+W$\\
+Ganancia óptima & $K=R^{-1}B\T P$ & $K=(R_d+B_d\T PB_d)^{-1}(B_d\T PA_d+N_d\T)$\\
+Estable si & $\mathrm{Re}\,\lambda(A_{cl})<0$ & $|\lambda(A_{cl})|<1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+con $A_{cl}=A-BK$ (o $A_d-B_dK$) y $W=Q+K\T RK$ (en discreto, $W=Q_d-N_dK-K\T N_d\T+K\T R_dK$).
+
+\textbf{Lyapunov discreto, explicado.} Si $P$ es la lista de precios de $K$, el costo desde $x_k$ es lo que pagas
+ahora más lo que cuesta desde donde llegas: $x_k\T Px_k=x_k\T Wx_k+x_{k+1}\T Px_{k+1}$. Con $x_{k+1}=A_{cl}x_k$ esto es
+$P=W+A_{cl}\T PA_{cl}$. Esa misma idea (``costo de hoy + costo del resto'') es la \emph{ecuación de Bellman}, y será la
+base del Q-learning.
+
+\begin{proyecto}
+La DARE se resuelve con \texttt{src/dare\_sda.m} por \emph{doblamiento} (SDA). No hace falta saber el detalle: la idea es
+que cada iteración duplica el horizonte que ``ve'' la solución (1, 2, 4, 8, \dots\ pasos), así que converge en muy pocas
+iteraciones. Se verificó contra SciPy y contra la iteración de Hewer (diferencias de $10^{-13}$).
+\end{proyecto}
+
+% =====================================================================
+\section{El costo muestreado exacto (fórmula de Van Loan)}\label{sec:vanloan}
+
+\begin{idea}
+Lo que queremos minimizar de verdad es el costo \emph{continuo} $\int(x\T Q_0x+u\T R_0u)\,dt$, incluido lo que pasa entre
+muestras. Con ZOH ese costo se puede escribir \emph{exactamente} como una suma, pero aparecen pesos nuevos
+$Q_d,N_d,R_d$, incluido un término cruzado.
+\end{idea}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.8\textwidth]{g06_costo_entre_muestras}
+\caption{Con $T_s=40$~ms (exagerado para que se vea). El costo verdadero es el área bajo la curva azul. La
+aproximación ingenua $Q_0T_s$, $R_0T_s$ es el área de los rectángulos naranja: solo mira el estado en cada muestra.}
+\end{figure}
+
+\textbf{La cuenta.} En el intervalo $k$, el estado parte de $x_k$ y la entrada vale $u_k$. Juntemos $z=[x;u]$; con el
+truco del capítulo~\ref{sec:digital}, $z(t_k+s)=e^{Fs}z_k$ con $F=\left[\begin{smallmatrix}A&B\\0&0\end{smallmatrix}\right]$. Entonces
+\[
+\int_{t_k}^{t_{k+1}}\!\!\big(x\T Q_0x+u\T R_0u\big)dt=z_k\T\underbrace{\left(\int_0^{T_s}e^{F\T s}\begin{bmatrix}Q_0&0\\0&R_0\end{bmatrix}e^{Fs}ds\right)}_{W_d=\left[\begin{smallmatrix}Q_d&N_d\\N_d\T&R_d\end{smallmatrix}\right]}z_k .
+\]
+
+\begin{fisica}
+¿Por qué aparece $N_d$ si el costo continuo no tiene término cruzado? Porque durante el intervalo la entrada $u_k$
+\emph{mueve} el estado, y ese movimiento se paga en $x\T Q_0x$. El costo del intervalo depende de cómo se combinan
+$x_k$ y $u_k$: eso es un término cruzado. La aproximación ingenua ($Q_0T_s$, $R_0T_s$, $N=0$) lo ignora.
+\end{fisica}
+
+\begin{formula}[Van Loan (1978): la integral con una sola exponencial]
+\[
+\exp\!\left(\begin{bmatrix}-F\T & W\\0 & F\end{bmatrix}T_s\right)=\begin{bmatrix}\ast & E_{12}\\ 0 & E_{22}\end{bmatrix}
+\quad\Longrightarrow\quad E_{22}=e^{FT_s}\ (\text{da }A_d,B_d),\qquad W_d=E_{22}\T E_{12}.
+\]
+\end{formula}
+Es una receta: una matriz de $10\times10$, una \texttt{expm}, y salen $A_d$, $B_d$, $Q_d$, $N_d$ y $R_d$ a la vez
+(\texttt{src/van\_loan\_costo.m}, líneas 13--18).
+
+\begin{proyecto}
+E5.1 compara tres diseños, todos evaluados con el costo exacto: \textbf{(a)} DARE con $Q_d,N_d,R_d$ exactos (el óptimo
+digital); \textbf{(b)} DARE con la aproximación $Q_0T_s$, $R_0T_s$; \textbf{(c)} la ganancia continua $K_0$ aplicada tal cual
+(``emulada''). Por construcción $J_a\le J_b$ y $J_a\le J_c$.
+\end{proyecto}
+
+% =====================================================================
+\section{El retardo de una muestra}\label{sec:retardo}
+
+\begin{idea}
+Calcular $u$ toma tiempo. Si el resultado recién se aplica en el instante siguiente, el lazo actúa con un periodo de
+atraso. Ese atraso puede desestabilizar un sistema que sin él era estable, y lo hace antes cuanto mayor es $T_s$.
+\end{idea}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[x=26mm,y=7mm]
+\draw[-{Latex}] (0,0)--(5.3,0) node[right,font=\small]{$t$};
+\foreach \k in {0,...,4}{\draw (\k,0.12)--(\k,-0.12) node[below,font=\scriptsize]{$t_{\k}$};}
+\foreach \k in {0,...,3}{\fill[azul] (\k,1.6) circle (2pt); \node[font=\scriptsize,azul,above] at (\k,1.65) {calcula $u_{\k}$};}
+\foreach \k/\l in {0/{-1},1/0,2/1,3/2}{\draw[thick,naranja] (\k,0.5)--(\k+1,0.5) node[midway,above,font=\scriptsize]{aplica $u_{\l}$};}
+\foreach \k in {0,1,2}{\draw[-{Latex},gris] (\k+0.05,1.5) to[bend left=20] (\k+1.45,1.05);}
+\end{tikzpicture}
+\caption{Con una muestra de retardo, el $u_k$ que se calcula en $t_k$ recién actúa en $[t_{k+1},t_{k+2})$.}
+\end{figure}
+
+\textbf{Modelo aumentado.} La planta en el intervalo $k$ recibe $v_k=u_{k-1}$. Si guardamos esa entrada pendiente como un
+estado más, $s_k=[x_k;\,v_k]$:
+\[
+s_{k+1}=\underbrace{\begin{bmatrix}A_d & B_d\\0&0\end{bmatrix}}_{A_z}s_k+\underbrace{\begin{bmatrix}0\\1\end{bmatrix}}_{B_z}u_k .
+\]
+Si seguimos usando la ganancia de siempre, $u_k=-Kx_k$, el lazo cerrado es
+$s_{k+1}=\left[\begin{smallmatrix}A_d & B_d\\-K&0\end{smallmatrix}\right]s_k$, y es estable si su \textbf{radio espectral} $\rho$ (el
+mayor $|z|$) es menor que 1.
+
+\begin{fisica}
+Un retardo de $T_s$ segundos atrasa la fase de una oscilación de frecuencia $\omega$ en $\omega T_s$ radianes. El LQR
+continuo tiene al menos $60^\circ$ de margen de fase, pero si el lazo es rápido ($\omega$ grande) y $T_s$ también, el
+retardo se come ese margen. A partir de cierto $T_{s,c}$ (periodo crítico), $\rho$ cruza 1 y el lazo se vuelve inestable.
+Un control más suave ($R$ mayor) tiene $\omega$ menor y tolera más retardo.
+\end{fisica}
+
+\textbf{Rediseño.} La solución es diseñar con el modelo aumentado: DARE con $(A_z,B_z)$. Hay un detalle técnico: el costo
+del intervalo $k$ depende de $s_k$ pero no de $u_k$ (que actúa recién después), así que el peso de $u$ sería cero y la
+DARE lo necesita positivo. Se arregla desplazando un paso el costo: se paga $s_{k+1}\T W_ds_{k+1}$, que sí depende de
+$u_k$. El rediseño produce una ganancia de 5 componentes: también usa la entrada pendiente $v_k$.
+
+\begin{defensa}
+``¿Qué pasa con $T_{s,c}$ si duplico el retardo?'' --- Baja aproximadamente a la mitad (en nuestro caso, de $14.6$ a
+$7.9$~ms): el desfase $\omega\cdot(2T_s)$ es el doble.
+\end{defensa}

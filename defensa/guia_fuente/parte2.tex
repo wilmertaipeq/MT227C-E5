@@ -1,0 +1,274 @@
+\newpage
+\part*{Parte II --- Aplicado al proyecto}
+\addcontentsline{toc}{part}{Parte II --- Aplicado al proyecto}
+
+% =====================================================================
+\section{El sistema y el simulador del curso}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[scale=1.25]
+  \fill[gray!20] (-1.8,-0.35) rectangle (1.8,0); \draw[thick] (-1.8,-0.35) rectangle (1.8,0);
+  \node[font=\scriptsize] at (0,-0.6) {base con motor DC y dos encoders};
+  \fill[gray!55] (-0.35,0) rectangle (0.35,0.85); \draw[thick] (-0.35,0) rectangle (0.35,0.85);
+  \draw[line width=3pt,azul] (0,0.95) -- (1.8,1.35); \fill[black] (0,0.95) circle (2.2pt);
+  \node[font=\scriptsize,azul,below right] at (0.75,1.1) {brazo ($r=8.5$~cm)};
+  \draw[line width=3pt,naranja] (1.8,1.35) -- (2.15,2.75); \fill[black] (1.8,1.35) circle (2pt);
+  \node[font=\scriptsize,naranja,right] at (2.15,2.4) {péndulo ($L_p=12.9$~cm)};
+  \draw[densely dashed,gris] (1.8,1.35) -- (1.8,2.9);
+  \draw[-{Latex},gris] (1.8,2.35) arc (90:76:1.0); \node[font=\small] at (2.1,2.95) {$\alpha$};
+  \draw[-{Latex},gris] (-0.7,1.12) arc (160:20:0.72 and 0.28); \node[font=\small] at (0,1.6) {$\theta$};
+  \node[font=\scriptsize,align=left,anchor=west] at (2.9,1.2) {$u$: voltaje del motor, $|u|\le10$~V\\$\theta$: ángulo del brazo (lo mueve el motor)\\$\alpha$: ángulo del péndulo, $\alpha=0$ arriba\\Encoders: 2048 cuentas por vuelta};
+\end{tikzpicture}
+\caption{Péndulo de Furuta (QUBE-Servo 2). El motor gira el brazo; el péndulo cuelga libre en su extremo. El objetivo es
+mantenerlo invertido ($\alpha=0$).}
+\end{figure}
+
+\textbf{El lazo completo que simula el kit} (Figura~\ref{fig:lazo}). Cada $T_s=2$~ms: se miden los ángulos (cuantizados),
+el filtro de Kalman base estima el estado, se calcula $u_c=-K\xh$, se satura a $\pm10$~V y se aplica constante durante
+$T_s$ a la planta \emph{no lineal}, que se integra con Runge--Kutta y recibe un ruido de par. Todo lo que mide el proyecto
+pasa por este simulador oficial (\texttt{kit/simular\_qube.m}).
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\node[bloque] (pl) at (0,0) {Planta no lineal\\{\scriptsize (RK4, ruido de par)}};
+\node[bloque] (en) at (9.6,0) {Encoders\\{\scriptsize cuantización $q$}};
+\node[bloque] (zoh) at (0,-2.4) {ZOH\\($T_s=2$~ms)};
+\node[bloque] (sat) at (3.2,-2.4) {Saturación\\$\pm10$~V};
+\node[bloque] (k) at (6.4,-2.4) {$u_c=-K\xh$};
+\node[bloque] (kf) at (9.6,-2.4) {Filtro de\\Kalman base $L_0$};
+\draw[flecha] (pl)--node[above,font=\scriptsize]{$\theta,\alpha$ reales}(en);
+\draw[flecha] (en)--node[right,font=\scriptsize]{$y$ cuantizada}(kf);
+\draw[flecha] (kf)--node[above,font=\scriptsize]{$\xh$}(k);
+\draw[flecha] (k)--node[above,font=\scriptsize]{$u_c$}(sat);
+\draw[flecha] (sat)--node[above,font=\scriptsize]{$u$}(zoh);
+\draw[flecha] (zoh)--node[left,font=\scriptsize]{$u$ constante}(pl);
+\begin{scope}[on background layer]
+\node[draw=azul,dashed,rounded corners,fit=(zoh)(kf),inner sep=2.5mm,label={[font=\scriptsize,azul]below:computadora (cada $T_s$)}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Lazo digital del simulador del kit. Lo único que diseñamos nosotros es $K$; el filtro, la cuantización, la
+saturación y el ruido vienen dados. Con la opción de retardo, la $u$ calculada se aplica un periodo después.}\label{fig:lazo}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Escenario & Qué es & Qué pone a prueba\\
+\midrule
+C1 & $\alpha(0)=0.05$~rad (3°) & caso nominal \\
+C2 & $\alpha(0)=0.35$~rad (20°) & saturación (pide 60~V) \\
+C3 / C3b & golpe (impulso) en $t=1$~s, pequeño / grande & rechazo de perturbaciones \\
+C4 & 200 plantas con $m_p$, $L_p$, $R_m$, $k_t$ en $\pm20\,\%$ & robustez a errores de modelo \\
+C5 & levantar el péndulo desde abajo & no aplica a E5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{Modelo propio y pruebas conocidas (Taipe)}
+
+\textbf{Qué se hizo.} Se dedujeron las ecuaciones del péndulo con Euler--Lagrange (en SymPy), se agregó el motor eléctrico y
+se linealizó en $\alpha=0$. Tres comprobaciones independientes: (1) el modelo no lineal propio contra el del kit en 2000
+estados al azar (diferencia $\sim10^{-15}$); (2) la linealización analítica contra un jacobiano numérico ($9\times10^{-13}$);
+(3) contra \texttt{lineal\_qube} del kit. Teoría: capítulos 1 y 2.
+
+\textbf{La simplificación del motor.} El motor tiene una inductancia $L_m$: su corriente responde con constante de tiempo
+$\tau_e=L_m/R_m\approx0.14$~ms (polo en $-7240$~s$^{-1}$). Es unas 15 veces más rápido que $T_s$ y unas 400 veces más que el modo
+más rápido del péndulo (57~ms), así que se toma $L_m\to0$ (``perturbación singular''): la corriente sigue al voltaje al instante,
+$i_a=(V_m-k_m\dot\theta)/R_m$. Por eso el modelo tiene 4 estados y no 5, y aparece una fricción extra $k_tk_m/R_m$ en el brazo
+(la fuerza contraelectromotriz frena al motor).
+
+\begin{defensa}
+``Muéstrame que tu $B$ es correcta.'' --- \texttt{config\_rutas; p = parametros\_qube(); [A,B] = lineal\_propio(p);
+[Ak,Bk] = lineal\_qube(p); norm([A B]-[Ak Bk])/norm([Ak Bk])} da $\sim10^{-12}$. Además, la IA cometió un error aquí (el par
+del motor se sumaba dos veces y $B$ salía el doble) y la comparación con el kit lo detectó: entrada 3 del anexo de IA.
+\end{defensa}
+
+% =====================================================================
+\section{E5.1 --- ¿Cuánto cuesta muestrear? (Taipe)}
+
+\textbf{La pregunta.} El controlador ideal (LQR continuo) vigila el sistema todo el tiempo; el real lo mira cada $T_s$.
+¿Cuánto costo se pierde y depende de cómo se diseñe la $K$ digital? \textbf{Teoría:} capítulos 8, 9 y 10.
+
+\textbf{Los tres diseños} (todos evaluados con el costo continuo exacto, desde la condición inicial de C1):
+\begin{enumerate}[label=(\alph*)]
+\item DARE con los pesos exactos de Van Loan ($Q_d,N_d,R_d$): el óptimo digital.
+\item DARE con la aproximación por rectángulos ($Q_0T_s$, $R_0T_s$, sin término cruzado).
+\item La ganancia continua $K_0$ usada tal cual en el computador (``emulada'').
+\end{enumerate}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{e5_1_costo_vs_Ts}
+\caption{Figura del informe. Izquierda: pérdida relativa frente al óptimo continuo según $T_s$. Derecha: diferencia
+entre (b) y (a), diminuta (por debajo de $10^{-12}$ hasta unos 3~ms).}\label{fig:p_costo}
+\end{figure}
+
+\textbf{Cómo leer la figura.} A $T_s=2$~ms: (a) y (b) pierden $0.036\,\%$ y (c) $0.152\,\%$. Muestrear a 2~ms casi no cuesta
+nada. A medida que $T_s$ crece, todo empeora, pero (c) mucho más rápido: a 20~ms, (a) pierde 3.5\,\% y (c) 34\,\%; a partir
+de 34~ms, (c) ni siquiera estabiliza. En escala log--log, las curvas de (a) y (b) tienen pendiente $\approx2$: la pérdida crece
+como $T_s^2$ (duplicar $T_s$ cuadruplica la pérdida).
+
+\textbf{¿Por qué (b) es casi igual a (a)?} El término cruzado $N_d$ nace de que $u$ mueve el estado durante el intervalo, y
+ese movimiento se paga a través de $Q_0$. Pero $Q_0$ solo penaliza los ángulos, y $u$ mueve primero las
+\emph{velocidades} ($Q_0B=0$). El efecto sobre los ángulos tarda en aparecer, así que $N_d$ es muy pequeño
+($N_d\approx Q_0AB\,T_s^3/6$). Con otros pesos (por ejemplo, penalizando las velocidades), (b) se separa de (a) mucho más.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{e5_1_controlabilidad}
+\caption{Figura del informe. Izquierda: el margen PBH del péndulo nunca llega a cero; solo se achica cuando $T_s\to0$.
+Derecha: el oscilador del contraejemplo pierde la controlabilidad en $T_s=\pi/\omega$ y $2\pi/\omega$.}\label{fig:p_ctrb}
+\end{figure}
+
+\textbf{Qué significa.} Con autovalores reales, ningún periodo de muestreo puede ``confundir'' dos modos, así que el
+péndulo muestreado siempre es controlable (capítulo~\ref{sec:digital}). El margen PBH pequeño con $T_s$ chico es mal
+condicionamiento, no pérdida de rango.
+
+\begin{defensa}
+``Si uso $T_s=10$~ms, ¿qué pasa?'' --- El diseño (a) pierde cerca de 0.9\,\% y la $K_0$ emulada alrededor de 5\,\%; ambos
+siguen estables. Para comprobarlo en vivo: \texttt{cambio\_parametro('Ts', 0.01)}.
+\end{defensa}
+
+% =====================================================================
+\section{E5.2 --- ¿Qué hace una muestra de retardo? (Pacheco)}
+
+\textbf{La pregunta.} Si $u$ se aplica una muestra tarde, ¿cuánto cuesta y a partir de qué $T_s$ el lazo se vuelve
+inestable? ¿Sirve rediseñar? \textbf{Teoría:} capítulo~\ref{sec:retardo}.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{e5_2_retardo}
+\caption{Figura del informe. Izquierda: radio espectral del lazo con retardo según $T_s$; cruza 1 en $T_{s,c}=14.60$~ms
+con la ganancia DARE sin compensar, y antes (11.60~ms) con $K_0$ emulada; el rediseño con el modelo aumentado nunca lo
+cruza. Derecha: aumento de costo por el retardo.}
+\end{figure}
+
+\textbf{Cómo leer la figura.} Con $T_s=2$~ms, el radio espectral es $0.9947$: cercano a 1, pero por el modo lento del brazo
+(casi integrador), no por el retardo. El retardo cuesta $+6.40\,\%$; el rediseño lo baja a $+5.86\,\%$. Cerca de
+$T_{s,c}$ el costo sin compensar se dispara, mientras que el rediseño crece suavemente. Se confirmó en el simulador no
+lineal: a $0.9\,T_{s,c}$ el péndulo se mantiene; a $1.1\,T_{s,c}$, se cae.
+
+\textbf{Por qué el rediseño empeora C2 un 0.6\,\%.} El rediseño es óptimo para el modelo lineal sin saturación. C2 pide
+60~V y el motor solo da 10: fuera de esa hipótesis, la garantía de optimalidad no aplica.
+
+\begin{defensa}
+``¿Qué le pasa a $T_{s,c}$ si $R_0$ se multiplica por 10?'' --- Sube a unos 25.7~ms: con un control más suave el lazo es
+más lento y el desfase $\omega T_s$ que causa el retardo es menor. Comprobación: \texttt{cambio\_parametro('R0', 0.1)}.
+\end{defensa}
+
+% =====================================================================
+\section{E5.3 --- ¿Se puede aprender la $K$ sin el modelo? (Rojas)}
+
+\textbf{La pregunta.} Con datos limpios, ¿el Q-learning llega a la misma $K$ que la DARE?, ¿con cuántas muestras?
+\textbf{Teoría:} capítulos~\ref{sec:hewer} y~\ref{sec:ql}.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{e5_3_convergencia}
+\caption{Figura del informe. Izquierda: Hewer (con modelo). Centro: Q-learning con distintas muestras por iteración $N$;
+con $N\ge15$ converge, con $N<15$ no. Derecha: con retardo ($p=21$).}
+\end{figure}
+
+\textbf{Cómo leer la figura.} Cada curva es el error de $K$ frente a la DARE según las muestras acumuladas. Con $N=15$
+(exactamente $p$) se baja de $10^{-6}$ en 45 muestras: 3 iteraciones, igual que Hewer. Con $N=10$ o 14 la regresión está
+indeterminada y no converge. Más muestras por iteración no aceleran (sin ruido, 15 ecuaciones ya bastan): solo gastan
+datos. Con retardo, $p=21$ y se necesitan 63 muestras.
+
+\textbf{Detalle que conviene saber.} Tras 2 iteraciones el error ya es $1.4\times10^{-6}$, apenas por encima del umbral
+$10^{-6}$. En 19 de 20 semillas se necesitan 45 muestras; en una, el redondeo numérico lo dejó por debajo y bastaron 30.
+
+\begin{defensa}
+``¿Por qué 15 y no 10?'' --- $H$ es simétrica de $5\times5$: 15 incógnitas. ``¿Y sin exploración?'' --- El rango de los
+regresores es 10, porque $u=-Kx$ ata $u$ a $x$; faltan 5 ecuaciones independientes.
+\end{defensa}
+
+% =====================================================================
+\section{E5.4 --- ¿Y con datos reales? (Zárate)}
+
+\textbf{La pregunta.} Con encoders cuantizados, velocidades estimadas y ruido, ¿qué tan bien se aprende?
+\textbf{Teoría:} capítulo~\ref{sec:reales}.
+
+\textbf{Los seis métodos.} Q-LS (mínimos cuadrados ordinarios), Q-IV (variables instrumentales) e ID (identificación +
+DARE), cada uno con datos realistas (estado estimado $\xh$) y con el estado real (con asterisco: Q-LS*, Q-IV*, ID*). La
+comparación con asterisco separa el efecto del ruido de proceso del efecto de la medición.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{e5_4_sesgo}
+\caption{Figura del informe. Izquierda: error de $K$ según la amplitud de exploración (20 semillas). Derecha: sesgo
+según la cantidad de datos.}
+\end{figure}
+
+\textbf{Cómo leer la figura.} Q-LS está arriba del todo ($\sim$114\,\%): es el sesgo por errores en las variables, y no baja ni
+con más exploración ni con más datos. Q-IV baja a 11.9\,\% (con $\sigma=2$~V), pero su sesgo se estanca en $\sim$20\,\% con
+datos realistas; con el estado real (Q-IV*) cae a 3\,\%. Conclusión: el sesgo restante viene de la medición (cuantización
+y filtro con memoria), no del ruido de proceso. ID es el mejor en todos los casos (3.8\,\% de error y 1.7\,\% de sesgo).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.55\textwidth]{e5_4_componentes}
+\caption{Figura del informe. Sesgo por componente de $K$: $K_\theta$ es la peor, porque el brazo es casi un integrador
+poco excitado y pesa poco en $Q_0$; ese error, por la misma razón, afecta poco al costo.}
+\end{figure}
+
+\begin{defensa}
+``¿Por qué no basta con más datos?'' --- Porque es sesgo, no varianza: el error no promedia a cero; está correlacionado con
+el regresor. Más datos solo estiman con más precisión una respuesta equivocada.
+\end{defensa}
+
+% =====================================================================
+\section{E5.5 --- ¿Cuánto cuesta y qué riesgo tiene aprender? (Zárate)}
+
+\textbf{Teoría:} capítulo~\ref{sec:explora}.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{e5_5_exploracion}
+\caption{Figura del informe. Izquierda: costo de explorar 5~s según $\sigma$; la fórmula (línea) coincide con la
+simulación (puntos). Derecha: con los mismos datos, la identificación + DARE tiene menos error que el Q-learning.}
+\end{figure}
+
+\textbf{Cómo leer la figura.} El costo crece como $\sigma^2$: la recta en escala log--log tiene pendiente 2. Con
+$\sigma=2$~V, $\Delta J=0.2243$ (la fórmula da 0.2260). Eso es unas 53 veces el costo de 5~s sin explorar, y unas 7
+veces el de recuperar el péndulo en C1. Con $\sigma=4$~V el motor satura el 1.7\,\% del tiempo y la fórmula sobreestima un
+poco (no considera la saturación).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.5\textwidth]{e5_5_linea}
+\caption{Figura del informe. Aprendizaje \emph{en línea}: aplicar cada ganancia aprendida apenas se calcula viola los
+límites en la mayoría de las corridas, salvo con mucho más datos por iteración.}
+\end{figure}
+
+\textbf{La lección de seguridad.} Explorar con una ganancia fija y estabilizante es seguro (0 violaciones). Lo peligroso es
+desplegar sin verificar. Protocolo seguro: explorar con $K$ fija, aprender fuera de línea y desplegar solo después de
+comprobar, por ejemplo, la estabilidad con el modelo identificado.
+
+% =====================================================================
+\section{Escenarios C1--C4 con el mejor diseño (Pacheco)}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{escenarios_C1_C2}
+\caption{Figura del informe. C1 (izquierda) y C2 (derecha) con $K_{\text{DARE}}$ a $T_s=2$~ms: ángulos reales (línea
+continua) y estimados (punteada), y voltaje calculado $u_c$ y aplicado $u$.}
+\end{figure}
+
+\textbf{Cómo leer la figura.} En C1 el péndulo vuelve a cero en $\sim$0.12~s con 8.5~V como máximo, sin saturar. En C2 el
+controlador pide 60~V; el motor da 10 (satura el 1.9\,\% del tiempo), el brazo se aleja mucho ($|\theta|$ llega a 1.35~rad,
+$77^\circ$, cerca del límite de $90^\circ$), pero el péndulo se recupera. Estimado y real casi coinciden: el filtro funciona.
+C3 y C3b (golpes) se recuperan; C3b satura brevemente. C4: 200 de 200 plantas perturbadas se estabilizan.
+
+% =====================================================================
+\section{Resumen: cada fórmula, dónde está y para qué sirve}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.2cm} X >{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+Concepto & Fórmula & Archivo (\texttt{02\_Proyecto/})\\
+\midrule
+Discretización + costo exacto & $\exp\left(\left[\begin{smallmatrix}-F\T&W\\0&F\end{smallmatrix}\right]T_s\right)$, $W_d=E_{22}\T E_{12}$ & \texttt{src/van\_loan\_costo.m}\\
+LQR discreto (DARE) & $K=(R_d+B_d\T PB_d)^{-1}(B_d\T PA_d+N_d\T)$ & \texttt{src/dare\_sda.m}\\
+Costo de una $K$ & $P=A_{cl}\T PA_{cl}+W$, $J=x_0\T Px_0$ & \texttt{src/costo\_lazo.m}, \texttt{src/dlyap\_propio.m}\\
+Retardo & $A_z=\left[\begin{smallmatrix}A_d&B_d\\0&0\end{smallmatrix}\right]$, $B_z=\left[\begin{smallmatrix}0\\1\end{smallmatrix}\right]$ & \texttt{src/aumentar\_retardo.m}\\
+Hewer & evaluar (Lyapunov) $\to$ mejorar & \texttt{src/dare\_hewer.m}\\
+Q-learning & $[\phi(z_k)-\phi(\bar z_{k+1})]\T\theta=c_k$, $K=H_{uu}^{-1}H_{ux}$ & \texttt{src/ql\_base.m}, \texttt{ql\_evaluar.m}, \texttt{ql\_politica.m}\\
+Variables instrumentales & instrumento $\phi(z_k)$ & \texttt{src/ql\_evaluar.m} (\texttt{'iv'})\\
+Identificación + DARE & $[A_d\;B_d]$ por mínimos cuadrados & \texttt{src/ident\_dare.m}\\
+Costo de explorar & $N\sigma^2(R_d+B_d\T P_KB_d)$ & \texttt{e5\_5\_seguridad.m}, líneas 30--34\\
+Probar un cambio en vivo & --- & \texttt{defensa/}\allowbreak\texttt{cambio\_parametro.m}\\
+\bottomrule
+\end{tabularx}
+\end{center}

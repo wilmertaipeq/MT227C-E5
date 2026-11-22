@@ -1,0 +1,250 @@
+% =====================================================================
+\section{El modelo en espacio de estados (repaso rápido)}
+
+\begin{idea}
+El \emph{estado} $x$ es la mínima información que, junto con la entrada futura, determina todo el futuro del sistema.
+El modelo dice cómo cambia el estado: $\dot x = f(x,u)$; linealizado alrededor de un equilibrio, $\dot x = Ax+Bu$.
+\end{idea}
+
+Esto ya lo dominas, así que solo fijamos la notación que usa el proyecto. En el péndulo de Furuta el estado es
+\[
+x=\begin{bmatrix}\theta & \alpha & \dot\theta & \dot\alpha\end{bmatrix}\T,
+\]
+donde $\theta$ es el ángulo del brazo horizontal (lo mueve el motor) y $\alpha$ el del péndulo, con $\alpha=0$
+\emph{arriba}. La entrada $u$ es el voltaje del motor (de $-10$ a $10$~V). Las ecuaciones de Euler--Lagrange dan un
+modelo no lineal $\dot x=f(x,u)$; linealizando en $x=0$, $u=0$ se obtiene
+\[
+\dot x = Ax + Bu,\qquad y = Cx,\qquad C=\begin{bmatrix}1&0&0&0\\0&1&0&0\end{bmatrix}.
+\]
+La salida $y$ son los dos ángulos, porque el QUBE solo tiene encoders: \textbf{las velocidades no se miden}.
+
+\subsection*{La solución de $\dot x = Ax+Bu$}
+Este es el único resultado del repaso que necesitamos de verdad, porque de él sale el control digital (capítulo~\ref{sec:digital}):
+\begin{formula}[Solución de la ecuación de estado]
+\[
+x(t)=\underbrace{e^{At}x(0)}_{\text{lo que hace el sistema solo}}\;+\;\underbrace{\int_0^t e^{A(t-\tau)}B\,u(\tau)\,d\tau}_{\text{efecto acumulado de la entrada}}
+\]
+\end{formula}
+La \emph{exponencial de matriz} $e^{At}=I+At+\tfrac{(At)^2}{2!}+\cdots$ es el ``propagador'': lleva el estado de hoy
+al estado dentro de $t$ segundos si nadie empuja. La integral suma los empujones de la entrada, cada uno propagado desde
+el instante $\tau$ en que ocurrió hasta $t$.
+
+% =====================================================================
+\section{Estabilidad: qué dicen los autovalores}
+
+\begin{idea}
+Cada autovalor $\lambda$ de $A$ es un ``modo'' que evoluciona como $e^{\lambda t}$. Si todos tienen parte real negativa,
+todo decae: el sistema es estable. Uno solo con parte real positiva basta para que el sistema se dispare.
+\end{idea}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\textwidth]{g01_polos}
+\caption{Izquierda: dónde está cada autovalor (polo). Derecha: cómo evoluciona su modo. Parte real negativa: decae.
+Positiva: crece. Parte imaginaria: oscila.}
+\end{figure}
+
+\begin{fisica}
+$1/|\mathrm{Re}(\lambda)|$ es la constante de tiempo del modo. Un polo en $+9.95$~s$^{-1}$ significa que una pequeña
+inclinación se multiplica por $e\approx2.7$ cada $1/9.95\approx0.1$~s: el péndulo se cae en unas décimas de segundo.
+\end{fisica}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\textwidth]{g02_lazo_abierto}
+\caption{Nuestro péndulo sin control (modelo lineal del proyecto). El autovalor $+9.95$ es el péndulo cayéndose; el
+$0$ es el brazo, que se queda donde lo dejen (un integrador); $-4.02$ y $-17.6$ son modos amortiguados por la
+fricción y la fuerza contraelectromotriz del motor.}
+\end{figure}
+
+\begin{proyecto}
+Los autovalores de $A$ (0, 9.95, $-4.02$ y $-17.6$~s$^{-1}$) aparecen dos veces en E5.1: el $-17.6$ justifica despreciar
+la inductancia del motor (su constante eléctrica, $0.14$~ms, es mucho más rápida que todo) y el hecho de que los cuatro
+sean \emph{reales} es la razón por la que ningún periodo de muestreo destruye la controlabilidad (capítulo~\ref{sec:digital}).
+\end{proyecto}
+
+% =====================================================================
+\section{Realimentación de estados: $u=-Kx$}
+
+\begin{idea}
+Si medimos (o estimamos) todo el estado, la ley $u=-Kx$ convierte el sistema en $\dot x=(A-BK)x$. Elegir $K$ es elegir
+los autovalores de $A-BK$, es decir, cómo se comporta el lazo cerrado.
+\end{idea}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[node distance=14mm]
+\node[bloque] (p) {Planta\\$\dot x=Ax+Bu$};
+\node[bloque,below=8mm of p] (k) {$K$};
+\node[suma,left=14mm of p] (s) {};
+\draw[flecha] ($(s.west)+(-12mm,0)$) node[left,font=\small]{$r=0$} -- (s);
+\draw[flecha] (s)--node[above,font=\small]{$u$}(p);
+\draw[flecha] (p.east)--++(14mm,0) node[right,font=\small]{$x$};
+\draw[flecha] ($(p.east)+(8mm,0)$) |- (k);
+\draw[flecha] (k) -| node[pos=0.9,left,font=\small]{$-$} (s);
+\node[nota,below=1mm of k] {el controlador es una simple multiplicación: $u=-(k_1\theta+k_2\alpha+k_3\dot\theta+k_4\dot\alpha)$};
+\end{tikzpicture}
+\caption{Regulador por realimentación de estados (referencia cero: queremos llevar todo al equilibrio).}
+\end{figure}
+
+\begin{fisica}
+Nuestra ganancia es $K=[-11.98,\;172.93,\;-6.18,\;9.57]$. El término dominante es $k_\alpha=172.93$~V/rad: si el
+péndulo se inclina $0.05$~rad (3°), el controlador pide $|u|=172.93\times0.05=8.65$~V para mover el brazo y ``ponerse
+debajo'' del péndulo, como cuando equilibras una escoba en la mano. El término en $\theta$ es pequeño: devolver el brazo a
+su posición es secundario frente a no dejar caer el péndulo.
+\end{fisica}
+
+Hay muchas formas de elegir $K$. La \emph{ubicación de polos} (Ackermann, unidad 3a) eliges tú los autovalores. El
+\emph{LQR} (capítulo~\ref{sec:lqr}) los elige solo, como resultado de minimizar un costo; es lo que usa el proyecto.
+
+% =====================================================================
+\section{Controlabilidad: ¿puede la entrada mover todo?}
+
+\begin{idea}
+El sistema es controlable si con la entrada se puede llevar el estado de cualquier punto a cualquier otro. Si lo es, se
+puede ubicar cada autovalor de $A-BK$ donde se quiera; si no, hay un modo que $u$ no ``toca'' y ninguna $K$ lo cambia.
+\end{idea}
+
+\begin{formula}[Dos pruebas equivalentes]
+\textbf{Kalman:}\quad $\mathcal C=\begin{bmatrix}B & AB & A^2B & \cdots & A^{n-1}B\end{bmatrix}$ tiene rango $n$.\\[3pt]
+\textbf{PBH} (Popov--Belevitch--Hautus):\quad para cada autovalor $\lambda$ de $A$, $\operatorname{rango}\begin{bmatrix}\lambda I-A & B\end{bmatrix}=n$.
+\end{formula}
+
+\begin{fisica}
+La prueba PBH se lee modo por modo: $[\lambda I-A,\;B]$ pierde rango solo si existe una dirección (un modo) que
+evoluciona como $e^{\lambda t}$ y a la que $B$ no llega. Es como un auto cuyo volante no está conectado a una rueda: por
+más que gires, esa rueda hace lo que quiere. Por eso el proyecto mide un \emph{margen PBH}: el menor valor singular de
+$[\lambda I-A,\;B]$. Si es cero, se perdió la controlabilidad; si es pequeño, el sistema es controlable pero ``con
+poca fuerza'' en esa dirección.
+\end{fisica}
+
+\begin{ojo}
+El rango es un sí/no; el margen PBH es una medida continua. Que el margen sea pequeño (por ejemplo $10^{-4}$) \emph{no}
+significa que se perdió la controlabilidad: significa que el problema está mal condicionado. El informe hace exactamente
+esta distinción en E5.1.
+\end{ojo}
+
+% =====================================================================
+\section{Estimación del estado: observador y filtro de Kalman}
+
+\begin{idea}
+Como solo medimos $\theta$ y $\alpha$, las velocidades hay que \emph{estimarlas}. Un observador corre una copia del modelo y
+la corrige con lo que miden los sensores: $\dot{\xh}=A\xh+Bu+L(y-C\xh)$. El filtro de Kalman es el observador cuya $L$ es
+óptima frente al ruido.
+\end{idea}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[node distance=12mm]
+\node[bloque] (p) {Planta real};
+\node[bloque,right=18mm of p] (s) {Sensores\\(encoders)};
+\node[bloque,below=10mm of s] (o) {Observador /\\filtro de Kalman};
+\node[bloque,below=10mm of p] (k) {$-K$};
+\draw[flecha] (p)--node[above,font=\small]{$x$}(s);
+\draw[flecha] (s)--node[right,font=\small]{$y=(\theta,\alpha)$ con ruido}(o);
+\draw[flecha] (o)--node[below,font=\small]{$\xh$}(k);
+\draw[flecha] (k.west)-|++(-8mm,0)|-node[pos=0.75,above,font=\small]{$u$}(p.west);
+\draw[flecha] ($(k.west)+(-8mm,0)$)--++(0,-9mm)-|node[pos=0.25,below,font=\small]{$u$ también entra al observador}(o.south);
+\node[nota,above=1mm of p] {ruido de par $w$};
+\end{tikzpicture}
+\caption{Controlador con estimador. El controlador usa $\xh$ (el estimado), nunca el estado real.}
+\end{figure}
+
+\begin{fisica}
+El observador hace lo mismo que tú al conducir con niebla: predices dónde está el auto según cómo lo moviste
+($A\xh+Bu$) y corriges esa predicción cuando ves algo ($L(y-C\xh)$). Una $L$ grande confía mucho en los sensores
+(reacciona rápido, pero deja pasar su ruido); una $L$ pequeña confía en el modelo. El filtro de Kalman elige el punto
+medio óptimo según cuánto ruido tiene cada parte. En el curso: $L_K=P_eC\T R^{-1}$, con $P_e$ de una ecuación de Riccati
+``dual'' a la del LQR (unidad 4d).
+\end{fisica}
+
+\textbf{Principio de separación.} Para sistemas lineales, se puede diseñar $K$ como si se midiera todo el estado y $L$
+por separado; juntos funcionan, y los autovalores del lazo completo son los de $A-BK$ más los de $A-LC$.
+
+\begin{proyecto}
+\textbf{No diseñamos el filtro}: el kit trae un filtro de Kalman discreto ``base'' de ganancia fija $L_0$ (función
+\texttt{estimador\_base}). Lo usamos en todos los escenarios y en E5.4. Lo importante: el filtro \emph{tiene memoria}
+(su estimado de hoy depende de todo el pasado), y eso, junto con la cuantización de los encoders, será la causa del
+sesgo del aprendizaje en E5.4 (capítulo~\ref{sec:reales}).
+\end{proyecto}
+
+% =====================================================================
+\section{Lyapunov: el costo de una ganancia en una sola ecuación}\label{sec:lyap}
+
+\begin{idea}
+Para un lazo estable $\dot x=(A-BK)x$, el costo total $J=\int_0^\infty x\T(Q+K\T RK)x\,dt$ se calcula sin simular:
+resolviendo una ecuación lineal en $P$ (la de Lyapunov) y evaluando $J=x(0)\T P\,x(0)$.
+\end{idea}
+
+\begin{formula}[Ecuación de Lyapunov para el costo de una $K$ (continua)]
+\[
+(A-BK)\T P + P(A-BK) = -\left(Q+K\T RK\right)\qquad\Longrightarrow\qquad J=x(0)\T P\,x(0).
+\]
+\end{formula}
+
+\textbf{Por qué funciona} (es la deducción de Ogata que ve el curso). Buscamos una $P$ tal que la ``energía''
+$V(x)=x\T Px$ baje, en cada instante, exactamente lo que se paga en ese instante:
+$\tfrac{d}{dt}V(x)=-x\T(Q+K\T RK)x$. Si es así, integrando de $0$ a $\infty$:
+\[
+J=\int_0^\infty x\T(Q+K\T RK)x\,dt = -\int_0^\infty \dot V\,dt = V(x(0)) - \underbrace{V(x(\infty))}_{0\text{ (estable)}} = x(0)\T P\,x(0).
+\]
+Derivando $V=x\T Px$ con $\dot x=(A-BK)x$ se obtiene $\dot V=x\T[(A-BK)\T P+P(A-BK)]x$; igualarlo a $-x\T(Q+K\T RK)x$ para
+todo $x$ da la ecuación del recuadro.
+
+\begin{fisica}
+$P$ es una \emph{lista de precios}: dice cuánto costará, desde cualquier estado inicial, dejar que el controlador $K$ haga
+su trabajo. Con una sola $P$ conoces el costo de \emph{todas} las condiciones iniciales.
+\end{fisica}
+
+\begin{proyecto}
+Es la herramienta más usada del proyecto. Su versión discreta (capítulo~\ref{sec:dare}) calcula el costo de cada diseño
+en E5.1 y E5.2 (\texttt{costo\_lazo.m}), es el paso de ``evaluación'' en la iteración de Hewer (capítulo~\ref{sec:hewer}) y
+da la fórmula del costo de exploración de E5.5.
+\end{proyecto}
+
+% =====================================================================
+\section{El regulador óptimo LQR (tiempo continuo)}\label{sec:lqr}
+
+\begin{idea}
+En vez de elegir los polos a mano, se escribe qué es ``hacerlo bien'' como un costo $J$ y se pide la $K$ que lo
+minimiza. La respuesta sale de la ecuación de Riccati.
+\end{idea}
+
+\begin{formula}[Problema LQR y su solución]
+\[
+J=\int_0^\infty\Big(\underbrace{x\T Qx}_{\text{error}}+\underbrace{u\T Ru}_{\text{esfuerzo}}\Big)dt,
+\qquad A\T P+PA-PBR^{-1}B\T P+Q=0,\qquad K=R^{-1}B\T P,\qquad J^\ast=x(0)\T Px(0).
+\]
+\end{formula}
+
+\textbf{De dónde sale.} Es la ecuación de Lyapunov del capítulo anterior, pero exigiendo además que $K$ sea la mejor.
+Si en $(A-BK)\T P+P(A-BK)=-(Q+K\T RK)$ se busca la $K$ que minimiza el costo, sale $K=R^{-1}B\T P$; al sustituirla queda
+la ecuación algebraica de Riccati del recuadro (unidad 4b).
+
+\subsection*{Cómo elegir $Q$ y $R$: la regla de Bryson}
+Se divide cada variable entre el valor máximo que se tolera:
+\[
+Q_0=\operatorname{diag}\!\left(\frac{1}{(\pi/4)^2},\;\frac{1}{(\pi/36)^2},\;0,\;0\right),\qquad R_0=\frac{1}{10^2}.
+\]
+Se lee así: un error de $45^\circ$ en el brazo, uno de $5^\circ$ en el péndulo y un voltaje de $10$~V \emph{cuestan
+lo mismo} (una unidad). Las velocidades no se penalizan directamente (ceros).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{g03_lqr_R}
+\caption{LQR continuo del péndulo desde $\alpha(0)=0.05$~rad con tres valores de $R$. Control caro ($R$ grande): el
+controlador se cuida, pide poco voltaje y corrige más lento. Control barato: corrige muy rápido pero pide más de
+20~V, más de lo que el motor puede dar (saturación).}
+\end{figure}
+
+\begin{fisica}
+$Q$ y $R$ son una negociación entre ``quiero error cero'' y ``no quiero quemar el motor''. Lo único que importa es su
+\emph{proporción}: multiplicar $Q$ y $R$ por el mismo número no cambia $K$. Subir $R$ hace el lazo más lento y suave;
+bajarlo, más rápido y agresivo.
+\end{fisica}
+
+\begin{proyecto}
+El kit trae $K_0$, el LQR continuo con $Q_0$ y $R_0$: es el ``diseño base'' del curso. Todo E5 compara nuestro diseño
+digital con este óptimo continuo. Garantía útil que usaremos en E5.2: en tiempo continuo, el LQR tiene un margen de fase de
+al menos $60^\circ$; un retardo ``se come'' ese margen.
+\end{proyecto}
+
+\begin{defensa}
+``Si multiplico $R_0$ por 10, ¿qué pasa?'' --- $K$ baja (en nuestro caso $k_\alpha$ pasa de 173 a 71), el lazo es más lento,
+se pide menos voltaje y, como veremos, el sistema tolera más retardo.
+\end{defensa}

@@ -1,0 +1,69 @@
+\newpage
+\appendix
+\section{Formulario de una página}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.4cm} X@{}}
+\toprule
+Solución continua & $x(t)=e^{At}x(0)+\int_0^te^{A(t-\tau)}Bu(\tau)\,d\tau$\\
+Estabilidad & continuo: $\mathrm{Re}\,\lambda<0$;\quad discreto: $|z|<1$;\quad $z=e^{\lambda T_s}$\\
+Controlabilidad & $\operatorname{rango}[B\;AB\;\cdots\;A^{n-1}B]=n$;\quad PBH: $\operatorname{rango}[\lambda I-A\;\;B]=n$ para todo $\lambda$\\
+Observador & $\dot{\xh}=A\xh+Bu+L(y-C\xh)$;\quad error: $\dot e=(A-LC)e$\\
+Lyapunov (costo de $K$) & continuo: $A_{cl}\T P+PA_{cl}=-(Q+K\T RK)$;\quad discreto: $P=A_{cl}\T PA_{cl}+W$;\quad $J=x_0\T Px_0$\\
+LQR continuo & $A\T P+PA-PBR^{-1}B\T P+Q=0$,\quad $K=R^{-1}B\T P$\\
+Discretización (ZOH) & $A_d=e^{AT_s}$,\quad $B_d=\int_0^{T_s}e^{As}ds\,B$;\quad $\exp\left(\left[\begin{smallmatrix}A&B\\0&0\end{smallmatrix}\right]T_s\right)=\left[\begin{smallmatrix}A_d&B_d\\0&I\end{smallmatrix}\right]$\\
+Costo muestreado exacto & $W_d=\int_0^{T_s}e^{F\T s}\,\mathrm{diag}(Q_0,R_0)\,e^{Fs}ds=\left[\begin{smallmatrix}Q_d&N_d\\N_d\T&R_d\end{smallmatrix}\right]$,\quad $F=\left[\begin{smallmatrix}A&B\\0&0\end{smallmatrix}\right]$\\
+DARE & $P=A_d\T PA_d-(A_d\T PB_d+N_d)(R_d+B_d\T PB_d)^{-1}(B_d\T PA_d+N_d\T)+Q_d$\\
+Ganancia discreta & $K=(R_d+B_d\T PB_d)^{-1}(B_d\T PA_d+N_d\T)$\\
+Retardo de una muestra & $s_k=[x_k;u_{k-1}]$,\quad sin compensar: $\left[\begin{smallmatrix}A_d&B_d\\-K&0\end{smallmatrix}\right]$, estable si $\rho<1$\\
+Función $Q$ & $Q_K(x,u)=z\T Hz$,\quad $H=W_d+[A_d\;B_d]\T P_K[A_d\;B_d]$,\quad $z=[x;u]$\\
+Bellman (regresión) & $[\phi(z_k)-\phi(\bar z_{k+1})]\T\theta=c_k$,\quad $\bar z_{k+1}=[x_{k+1};-Kx_{k+1}]$\\
+Mejora de política & $K_{j+1}=H_{uu}^{-1}H_{ux}$\\
+Número de parámetros & $p=n_z(n_z+1)/2$: $n_z=5\Rightarrow15$;\quad con retardo $n_z=6\Rightarrow21$\\
+Costo de explorar & $\mathbb E[\Delta J]=N\sigma^2(R_d+B_d\T P_KB_d)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Números del proyecto que conviene saber de memoria}
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Autovalores de $A$ & $0,\ 9.95,\ -4.02,\ -17.6$~s$^{-1}$\\
+$K_{\text{DARE}}$ a 2~ms & $[-11.98,\ 172.93,\ -6.18,\ 9.57]$\\
+Pérdida por muestrear a 2~ms: (a) / (b) / (c) & $+0.036\,\%$ / $+0.036\,\%$ / $+0.152\,\%$\\
+$T_{s,c}$ con retardo: DARE / $K_0$ emulada & 14.60~ms / 11.60~ms\\
+Costo del retardo a 2~ms: sin compensar / rediseñado & $+6.40\,\%$ / $+5.86\,\%$\\
+Muestras del Q-learning sin ruido & 45 ($N=15$, 3 iteraciones); 63 con retardo\\
+Error de $K$ con datos reales: Q-LS / Q-IV / ID & 113.7\,\% / 11.9\,\% / 3.8\,\%\\
+Costo de explorar ($\sigma=2$~V, 5~s) & 0.2243 (fórmula 0.2260)\\
+Despliegue en línea (Q-IV, $N=500$) & 8 de 10 corridas violan $|\theta|\le\pi/2$\\
+C4 & 200/200 plantas estabilizadas\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Glosario}
+\begin{description}[style=nextline,leftmargin=1.2em,itemsep=1pt]
+\item[DARE] Ecuación algebraica de Riccati discreta: da la $P$ y la $K$ óptimas del LQR digital.
+\item[Equivalencia cierta] Diseñar con un modelo estimado como si fuera el verdadero.
+\item[Errores en las variables] Ruido en los regresores de una regresión; sesga los mínimos cuadrados.
+\item[Excitación persistente] Datos suficientemente variados para que la regresión tenga solución única; se logra
+explorando.
+\item[Exploración] Ruido que se suma a la entrada a propósito para aprender.
+\item[Función $Q$] Costo de aplicar una entrada ahora y después seguir una política fija.
+\item[Iteración de política] Evaluar la política actual y mejorarla, repetidamente.
+\item[Radio espectral $\rho$] El mayor $|z|$ entre los autovalores de una matriz; en discreto, estable si $\rho<1$.
+\item[Variables instrumentales] Técnica que corrige el sesgo de errores en las variables usando un instrumento correlacionado
+con el regresor pero no con el ruido.
+\item[ZOH] Retenedor de orden cero: mantiene la entrada constante entre muestras.
+\end{description}
+
+\section*{Para profundizar}
+\small
+Åström y Wittenmark, \emph{Computer-Controlled Systems} (control digital, caps.\ de LQ muestreado). Ogata, \emph{Ingeniería de
+control moderna}, cap.\ 10 (LQR y observadores, la base del curso). Van Loan (1978) para la fórmula de bloques. Hewer (1971) para
+la iteración de política. Bradtke, Ydstie y Barto (1994) para el Q-learning del LQR. Recht (2019), ``A tour of reinforcement
+learning'', para la comparación con modelo frente a sin modelo. Las referencias completas están en el informe técnico.
