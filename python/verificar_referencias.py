@@ -33,7 +33,7 @@ REFS = [
     ('bradtke1996', '10.1007/BF00114723', 'Linear Least-Squares algorithms for temporal difference learning', 'Bradtke', 1996,
      'LSTD: mínimos cuadrados con variables instrumentales', False),
     ('lewis2009', '10.1109/MCAS.2009.933854', 'Reinforcement learning and adaptive dynamic programming for feedback control',
-     'Lewis', 2009, 'Q-learning para LQR discreto (ADP)', False),
+     'Lewis', 2009, 'Q-learning para LQR discreto (ADP)', True),
     ('vrabie2009', '10.1016/j.automatica.2008.08.017', 'Adaptive optimal control for continuous-time linear systems',
      'Vrabie', 2009, 'iteración de política sin modelo en tiempo continuo', True),
     ('kiumarsi2018', '10.1109/TNNLS.2017.2773458', 'Optimal and Autonomous Control Using Reinforcement Learning',
