@@ -25,7 +25,7 @@ REFS = [
     ('hewer1971', '10.1109/TAC.1971.1099755', 'An iterative technique for the computation of the steady state gains',
      'Hewer', 1971, 'iteración de política con modelo, convergencia cuadrática', False),
     ('kleinman1968', '10.1109/TAC.1968.1098829', 'On an iterative technique for Riccati equation computations',
-     'Kleinman', 1968, 'análogo continuo (Newton-Kleinman)', False),
+     'Kleinman', 1968, 'análogo continuo (Newton-Kleinman)', True),
     ('linxu2006', '10.1137/040617650', 'Convergence Analysis of Structure-Preserving Doubling Algorithms', 'Lin', 2006,
      'convergencia del algoritmo de doblamiento para la DARE', False),
     ('bradtke1994', '10.1109/ACC.1994.735224', 'Adaptive linear quadratic control using policy iteration', 'Bradtke', 1994,
