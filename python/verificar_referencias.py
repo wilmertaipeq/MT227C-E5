@@ -29,7 +29,7 @@ REFS = [
     ('linxu2006', '10.1137/040617650', 'Convergence Analysis of Structure-Preserving Doubling Algorithms', 'Lin', 2006,
      'convergencia del algoritmo de doblamiento para la DARE', False),
     ('bradtke1994', '10.1109/ACC.1994.735224', 'Adaptive linear quadratic control using policy iteration', 'Bradtke', 1994,
-     'Q-learning cuadrático, excitación persistente, convergencia', False),
+     'Q-learning cuadrático, excitación persistente, convergencia', True),
     ('bradtke1996', '10.1007/BF00114723', 'Linear Least-Squares algorithms for temporal difference learning', 'Bradtke', 1996,
      'LSTD: mínimos cuadrados con variables instrumentales', False),
     ('lewis2009', '10.1109/MCAS.2009.933854', 'Reinforcement learning and adaptive dynamic programming for feedback control',
