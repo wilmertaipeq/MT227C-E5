@@ -11,7 +11,8 @@
 ejecución de código: GNU Octave 8.4.0 con el kit del curso v1.1.1, Python 3 con NumPy, SciPy, SymPy y Matplotlib,
 y \LaTeX. El trabajo se hizo entre el 8 y el 22 de noviembre de 2026 en dos cuentas de claude.ai (mismo modelo): del 8
 al 13 en la primera; el 13 y el 15 en la segunda, a partir del proyecto completo y de un resumen escrito de su estado;
-el 16 de nuevo en la primera, para revisar lo hecho en la segunda; y el 22 en la segunda, para pasar su material al repositorio.
+el 16 de nuevo en la primera, para revisar lo hecho en la segunda; el 22 en la segunda, para pasar su material al repositorio;
+y el 25 de noviembre y el 1 de diciembre en la primera, para el paquete de simulación y el simulador interactivo.
 La corrida oficial de \texttt{run\_all} es de MATLAB R2021a, en el equipo del grupo.
 
 \textbf{Qué se hizo con asistencia de IA.} Prácticamente todo el encargo:
@@ -24,7 +25,9 @@ La corrida oficial de \texttt{run\_all} es de MATLAB R2021a, en el equipo del gr
 \item búsqueda y comprobación de referencias;
 \item redacción de este informe, del informe técnico y del resumen en inglés;
 \item material para la defensa: banco de preguntas, guía de estudio (\texttt{defensa/Guia\_estudio\_E5.pdf}) y la
-herramienta \texttt{defensa/cambio\_parametro.m}.
+herramienta \texttt{defensa/cambio\_parametro.m};
+\item el paquete de simulación para el docente: \texttt{INTERFAZ\_QUBE\_E5.m} (simulador interactivo en tiempo real),
+\texttt{ABRIR\_SIMULACION.m} y la guía de uso \texttt{GUIA\_SIMULADOR\_INTERACTIVO.pdf}.
 \end{itemize}
 
 \textbf{Qué hizo el grupo.}
@@ -132,6 +135,21 @@ el de esta cuenta, 6) Ve aplicando las correcciones y si necesitas que compile a
 brindame el codigo completo
 \end{recuadro}
 
+\subsection{Paquete de simulación y simulador interactivo (25 de noviembre y 1 de diciembre de 2026)}
+\begin{recuadro}[title={Prompt (25/11)}]
+Buenos dias señor claude podrias brindarme en una carpeta los archivos necesarios para poder emplear la simulacion y
+poder entenderla, tambien una guía sencilla paso a paso para poder abrir la simulación ya que uno de mis compañeros ha
+tenido problemas para abrir el archivo desde git
+\end{recuadro}
+\begin{recuadro}[title={Prompt (1/12, 1)}]
+Señor claude ya hay que presentar el trabajo, ahora el docente solo pide la simulacion pero tambien quiere que haya una
+mejor interfaz, más interactiva y que permita ver en tiempo real el programa y parametros si es que se me netiende,
+entonce smejroa la interfaz para poder enviar el trabajo al docente
+\end{recuadro}
+\begin{recuadro}[title={Prompt (1/12, 2)}]
+1) Agregalo, 2) Indicame como ordenarlo o si lo puedes hacer tu, 3) Pideme permiso para borrarlo y te lo doy
+\end{recuadro}
+
 \section{Forma de resolución}
 \begin{description}[style=nextline,leftmargin=1.2em]
 \item[Análisis previo] Lectura completa de la guía (13 páginas), de los 23 archivos del kit y de las plantillas. Se
@@ -208,6 +226,8 @@ MATLAB y Octave dan secuencias aleatorias distintas con la misma semilla: la cac
 33 & Defensa & Guía de estudio (28 páginas, segunda cuenta) & Contraste de sus cifras con \texttt{datos/*.json} (16/11) & correcto & -- \\
 34 & Defensa & Banco de preguntas (primera cuenta) & Contraste con las entradas 24, 25 y 28 & \textbf{error} & Seguía con ``20 semillas'' y con \texttt{dean2020} como respaldo de la equivalencia cierta; se actualizó el 16/11 \\
 35 & Contexto & Material de la segunda cuenta pasado al repositorio (22/11): banco en Markdown, fuentes de la guía, scripts de verificación y registro de la sesión & Comparación con la carpeta del 16/11 (sin sobrescribir lo hecho en la primera cuenta) & correcto & Se completaron aquí los prompts del 14 al 22/11 \\
+36 & Simulación & Paquete para abrir la simulación sin Git ni Python (25/11): \texttt{ABRIR\_SIMULACION.m} por secciones y guía paso a paso & Ejecución completa en Octave desde el paquete descomprimido & correcto & -- \\
+37 & Simulación & \texttt{INTERFAZ\_QUBE\_E5.m} (1/12): el lazo de \texttt{kit/simular\_qube.m} ejecutado periodo a periodo con animación, gráficas, ``programa en vivo'', rediseño de $K$ al cambiar $Q$, $R$, masa, retardo o ruido, y métricas del kit & \texttt{INTERFAZ\_QUBE\_E5('prueba')}: trayectorias frente a \texttt{simular\_qube} en C1, C2 y C3b, con y sin retardo; capturas de la ventana en Octave con Qt & correcto & Diferencia exactamente 0 en los 6 casos. Probado en Octave; falta abrirlo en MATLAB antes de enviarlo \\
 \bottomrule
 \end{longtable}
 \end{center}
