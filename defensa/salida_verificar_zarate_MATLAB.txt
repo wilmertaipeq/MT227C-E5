@@ -1,0 +1,22 @@
+% Transcrito de la consola de MATLAB de Zárate Manchay (23/11/2026, su PC). El archivo del diary quedó en su PC;
+% Taipe lo subió el 1/12 porque ella no estaba disponible.
+verificar_zarate
+
+=== 1) Costo de exploracion: formula frente a results.json ===
+Bd'*P_K0*Bd + Rd = 2.2605e-05   (N = 2499 muestras en 5 s)
+  sigma = 0.5 V  ->  dJ teorico = 0.0141
+  sigma = 1.0 V  ->  dJ teorico = 0.0565
+  sigma = 2.0 V  ->  dJ teorico = 0.2260
+  sigma = 4.0 V  ->  dJ teorico = 0.9039
+results.json: costo_exploracion (2 V, simulado, 20 semillas) = 0.2243
+
+=== 2) Predice y corre: sigma = 1 V en 5 semillas ===
+Prediccion (escala con sigma^2): 0.0565
+Simulado: dJ = [0.0547 0.0562 0.0555 0.0533 0.0579]  ->  media 0.0555 (desv. 0.0017)
+
+=== 3) Lote de E5.4: sigma = 2 V, semilla 1, N = 2499 (datos x_hat) ===
+K_DARE = [   -11.98   172.93    -6.18     9.57]
+Q-LS  K = [    -1.70   -15.78    -1.95     2.06]  error vs K_DARE =  108.9 %  | dif. con la cache = 1.0e-01
+Q-IV  K = [   -11.34   182.66    -9.44    13.07]  error vs K_DARE =    6.2 %  | dif. con la cache = 1.4e+00
+ID    K = [   -13.68   182.20    -7.47    11.13]  error vs K_DARE =    5.5 %  | dif. con la cache = 6.0e-03
+Esperado: Q-LS falla (error ~100 % o mas), Q-IV queda sesgado, ID es el mas cercano.

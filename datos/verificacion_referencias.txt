@@ -1,41 +1,41 @@
-Verificación de referencias contra Crossref (consulta: 2026-11-16)
+Verificación de referencias contra Crossref (consulta: 2026-12-01)
 ============================================================
 cazzolato2011 10.1155/2011/528341                  resuelve; metadatos coinciden
               respalda: ecuaciones de Euler-Lagrange del péndulo de Furuta
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 vanloan1978   10.1109/TAC.1978.1101743             resuelve; metadatos coinciden
               respalda: fórmula de bloques para Qd, Nd, Rd
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 hewer1971     10.1109/TAC.1971.1099755             resuelve; metadatos coinciden
               respalda: iteración de política con modelo, convergencia cuadrática
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 kleinman1968  10.1109/TAC.1968.1098829             resuelve; metadatos coinciden
               respalda: análogo continuo (Newton-Kleinman)
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 linxu2006     10.1137/040617650                    resuelve; metadatos coinciden
               respalda: convergencia del algoritmo de doblamiento para la DARE
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 bradtke1994   10.1109/ACC.1994.735224              resuelve; metadatos coinciden (año no registrado en Crossref)
               respalda: Q-learning cuadrático, excitación persistente, convergencia
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 bradtke1996   10.1007/BF00114723                   resuelve; metadatos coinciden
               respalda: LSTD: mínimos cuadrados con variables instrumentales
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 lewis2009     10.1109/MCAS.2009.933854             resuelve; metadatos coinciden
               respalda: Q-learning para LQR discreto (ADP)
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 vrabie2009    10.1016/j.automatica.2008.08.017     resuelve; metadatos coinciden
               respalda: iteración de política sin modelo en tiempo continuo
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 kiumarsi2018  10.1109/TNNLS.2017.2773458           resuelve; metadatos coinciden
               respalda: panorama de RL para control óptimo
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 recht2019     10.1146/annurev-control-053018-023825 resuelve; metadatos coinciden
               respalda: comparación con modelo frente a sin modelo en LQR
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 dean2020      10.1007/s10208-019-09426-y           resuelve; metadatos coinciden
               respalda: identificación por mínimos cuadrados + diseño robusto (Coarse-ID); cotas de muestras
-              respaldo: pendiente (lectura del grupo)
+              respaldo: revisado
 ------------------------------------------------------------
 Referencias sin DOI (registro estable):
 quanser2016    Quanser Inc., QUBE-Servo 2 User Manual, 2016 (tabla 2.2 de parámetros).

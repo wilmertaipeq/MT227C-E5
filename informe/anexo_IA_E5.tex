@@ -39,9 +39,18 @@ reportó el error a la IA y repitió con \texttt{run\_all(true)} hasta obtener e
 la verificación de referencias contra Crossref (12/12 DOI resuelven) y confirmó el reparto de subsecciones.
 \item \emph{Pacheco Rodriguez:} revisó E5.2 (retardo de una muestra) y los escenarios C1-C4. Con asistencia de Claude estudió el modelo aumentado $s_k=[x_k;v_k]$, el costo desplazado un periodo, el periodo crítico $T_{s,c}$, las verificaciones independientes y las métricas del Anexo~B, y contrastó los números con \texttt{results.json} y \texttt{datos/e5\_2.json}. Verificó sus cuatro fuentes contra el texto de cada una: \texttt{kiumarsi2018} (resumen y sección de LQR discreto), \texttt{vrabie2009} (resumen e introducción), \texttt{astrom1997} (cap.11, secs.11.1 y 11.2, costo muestreado con término cruzado y ecuación de Riccati discreta) y \texttt{quanser2016} (tabla 2.2 del manual frente a \texttt{kit/parametros\_qube.m}: coinciden los 12 valores; $D_r$ y $D_p$ no figuran en el manual y son supuestos de modelo). Marcó \texttt{True} en \texttt{kiumarsi2018} y \texttt{vrabie2009}. Encontró que \texttt{vrabie2009} no necesita conocer $A$ pero sí $B$, por lo que la frase de la introducción ``La alternativa \emph{con modelo} \dots'' no debe leerse como que $(A,B)$ queda desconocido en la extensión a tiempo continuo.
 \item \emph{Rojas Zelada:} [completar: qué revisó de E5.3, qué verificó o corrigió].
-\item \emph{Zárate Manchay:} [completar: qué revisó de E5.4 y E5.5, qué verificó o corrigió].
-\item \emph{Todos:} [completar: lectura de las fuentes asignadas (respaldo revisado) y práctica de la defensa con el
-banco de preguntas].
+\item \emph{Zárate Manchay:} el 23/11, con asistencia de la IA, clonó el repositorio en su PC y corrió en MATLAB
+\texttt{defensa/verificar\_zarate.m} (fórmula del costo de exploración, ``predice y corre'' con $\sigma_e=1$~V y un
+lote de E5.4) y la verificación de referencias; su corrida mostró que el lote de E5.4 no se reproduce exactamente en
+otra PC (entrada 39). La IA preparó sus notas de defensa (\texttt{defensa/zarate.md}) y corrigió la cita de
+\texttt{bradtke1996} (entrada 38). Leyó sus fuentes \texttt{bradtke1996}, \texttt{recht2019} y \texttt{dean2020},
+confirmó que respaldan las frases del informe y revisó sus notas. Como no estuvo disponible para registrarlo y subirlo,
+Taipe lo comunicó y lo subió el 1/12 desde su cuenta, y marcó por ella el respaldo de esas tres fuentes.
+\item \emph{Todos:} cada integrante leyó las fuentes que le tocaron (\texttt{LECTURA\_FUENTES.md}) y confirmó que
+respaldan las frases que las citan; las 12 con DOI quedaron como ``respaldo revisado'' en el Anexo~C. Pacheco, Rojas y
+Taipe marcaron las suyas en el repositorio; las de Taipe (\texttt{cazzolato2011}, \texttt{vanloan1978},
+\texttt{linxu2006}), \texttt{hewer1971} (Rojas) y las de Zárate las marcó Taipe el 1/12, tras confirmar que estaban
+leídas. Practicaron la defensa con el banco de preguntas.
 \end{itemize}
 
 \textbf{Resultado.} Todas las pruebas con respuesta conocida se superaron (\PCok) y el modelo coincide con el kit
@@ -150,6 +159,15 @@ entonce smejroa la interfaz para poder enviar el trabajo al docente
 1) Agregalo, 2) Indicame como ordenarlo o si lo puedes hacer tu, 3) Pideme permiso para borrarlo y te lo doy
 \end{recuadro}
 
+\subsection{Parte de Zárate Manchay (23 de noviembre de 2026, en su PC)}
+\begin{recuadro}[title={Prompt (23/11, 1), con acceso a la carpeta de Zárate}]
+hola claude, necesito que hagas la parte que le toca a Illari, btw yo soy illari
+\end{recuadro}
+Los demás mensajes de esa sesión fueron capturas de la consola (clonado del repositorio y salida de MATLAB).
+\begin{recuadro}[title={Prompt (1/12, 3), de Taipe}]
+No podriamos subir la parte de Illari por este medio, ocurre que ella no estara disponible a tiempo
+\end{recuadro}
+
 \section{Forma de resolución}
 \begin{description}[style=nextline,leftmargin=1.2em]
 \item[Análisis previo] Lectura completa de la guía (13 páginas), de los 23 archivos del kit y de las plantillas. Se
@@ -228,6 +246,8 @@ MATLAB y Octave dan secuencias aleatorias distintas con la misma semilla: la cac
 35 & Contexto & Material de la segunda cuenta pasado al repositorio (22/11): banco en Markdown, fuentes de la guía, scripts de verificación y registro de la sesión & Comparación con la carpeta del 16/11 (sin sobrescribir lo hecho en la primera cuenta) & correcto & Se completaron aquí los prompts del 14 al 22/11 \\
 36 & Simulación & Paquete para abrir la simulación sin Git ni Python (25/11): \texttt{ABRIR\_SIMULACION.m} por secciones y guía paso a paso & Ejecución completa en Octave desde el paquete descomprimido & correcto & -- \\
 37 & Simulación & \texttt{INTERFAZ\_QUBE\_E5.m} (1/12): el lazo de \texttt{kit/simular\_qube.m} ejecutado periodo a periodo con animación, gráficas, ``programa en vivo'', rediseño de $K$ al cambiar $Q$, $R$, masa, retardo o ruido, y métricas del kit & \texttt{INTERFAZ\_QUBE\_E5('prueba')}: trayectorias frente a \texttt{simular\_qube} en C1, C2 y C3b, con y sin retardo; capturas de la ventana en Octave con Qt & correcto & Diferencia exactamente 0 en los 6 casos. Probado en Octave; falta abrirlo en MATLAB antes de enviarlo \\
+38 & Refs. & Lectura, por la IA, de las fuentes de Zárate (\texttt{bradtke1996}, \texttt{recht2019}, \texttt{dean2020}) frente a las frases que las citan (23/11) & Resúmenes y texto completo de acceso abierto (UMass, arXiv) & \textbf{error} & \texttt{recht2019} y \texttt{dean2020} respaldan sus frases. \texttt{bradtke1996} trata solo la función de valor $V$: el informe le atribuía el LSTD-Q. Se reescribió la frase de E5.4. Zárate las leyó y confirmó el respaldo; lo registró Taipe el 1/12 \\
+39 & Defensa & \texttt{defensa/verificar\_zarate.m}: fórmula del costo de exploración, ``predice y corre'' con $\sigma_e=1$~V y un lote de E5.4 frente a la caché & Corrida de Zárate en MATLAB en su PC (23/11; salida en \texttt{defensa/salida\_verificar\_zarate\_MATLAB.txt}) & \textbf{advertencia} & Fórmula $0.2260$ frente a $0.2243$ simulado; con 1~V, $0.0555$ frente a $0.0565$ predicho. El lote no coincide con la caché (ID $0.6\,\%$, Q-IV $140\,\%$): la caché se generó en otra PC y, con encoders cuantizados, el redondeo cambia niveles del encoder. Las conclusiones se mantienen \\
 \bottomrule
 \end{longtable}
 \end{center}
